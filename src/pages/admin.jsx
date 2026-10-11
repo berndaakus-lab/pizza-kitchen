@@ -304,14 +304,14 @@ function CategoryImageManager({ categories, onUpdate }) {
                       <p className="text-[11px] text-gray-400 truncate mt-0.5">{cat.description}</p>
                     )}
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                      <label className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'bg-brand-muted text-brand-brown hover:bg-brand-primary hover:text-white'}`}>
+                      <label className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'bg-brand-muted text-brand-dark hover:bg-brand-primary hover:text-white'}`}>
                         {busy ? 'Uploading…' : imgSrc ? '📷 Change photo' : '📷 Upload photo'}
                         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => handleFileChange(cat, e)} />
                       </label>
                       {!isEditing && (
                         <button
                           onClick={() => setEditing({ id: cat.id, name: cat.name ?? '', description: cat.description ?? '' })}
-                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-brown hover:bg-brand-primary hover:text-white transition-colors"
+                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-dark hover:bg-brand-primary hover:text-white transition-colors"
                         >
                           ✏️ Edit text
                         </button>
@@ -462,7 +462,7 @@ function OrderModal({ order, onClose, onStatusChange, onAddTime }) {
                 <button
                   key={mins}
                   onClick={() => onAddTime(order.id, mins)}
-                  className="flex-1 py-2 rounded-xl text-xs font-bold border-2 border-brand-orange text-brand-primary active:bg-brand-cream transition-colors"
+                  className="flex-1 py-2 rounded-xl text-xs font-bold border-2 border-brand-primary text-brand-primary active:bg-brand-cream transition-colors"
                 >
                   +{mins} min
                 </button>
@@ -481,7 +481,7 @@ function OrderModal({ order, onClose, onStatusChange, onAddTime }) {
                 onClick={() => onStatusChange(order.id, s)}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border-2 transition-colors
                   ${order.status === s
-                    ? 'border-brand-brown bg-brand-primary text-white'
+                    ? 'border-brand-dark bg-brand-primary text-white'
                     : 'border-gray-200 text-gray-600 active:bg-gray-50'
                   }`}
               >
@@ -655,7 +655,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               type="button"
               onClick={() => set('is_popular', !form.is_popular)}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border-2 transition-colors
-                ${form.is_popular ? 'border-brand-orange bg-brand-cream text-brand-primary' : 'border-gray-200 bg-white text-gray-500'}`}
+                ${form.is_popular ? 'border-brand-primary bg-brand-cream text-brand-primary' : 'border-gray-200 bg-white text-gray-500'}`}
             >
               <Star size={14} fill={form.is_popular ? '#F38F1D' : 'none'} stroke={form.is_popular ? '#F38F1D' : 'currentColor'} />
               Popular
@@ -761,7 +761,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               {[
                 { value: 'staff',    label: '👨‍🍳 Kitchen',  color: 'border-blue-400 bg-blue-50 text-blue-600' },
                 { value: 'delivery', label: '🛵 Delivery',   color: 'border-green-500 bg-green-50 text-green-700' },
-                { value: 'admin',    label: '🛡 Admin',      color: 'border-brand-orange bg-brand-cream text-brand-primary' },
+                { value: 'admin',    label: '🛡 Admin',      color: 'border-brand-primary bg-brand-cream text-brand-primary' },
               ].map(({ value, label, color }) => (
                 <button
                   key={value}
@@ -1267,10 +1267,10 @@ export default function AdminPage() {
         <meta name="robots" content="noindex,nofollow" />
       </Head>
 
-      <div className="min-h-screen bg-brand-cream">
+      <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <header className="sticky top-0 z-30 bg-white border-b border-brand-muted shadow-sm">
-          <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-[60px]">
+        <header className="sticky top-0 z-30 bg-white border-b border-brand-border shadow-sm">
+          <div className="max-w-[1400px] mx-auto flex items-center justify-between px-4 h-[60px]">
             <div>
               <p className="font-extrabold text-brand-dark leading-tight">Kitchen Admin</p>
               <p className="text-[11px] text-gray-400">CapitalView Pizza · Owner Dashboard</p>
@@ -1293,7 +1293,7 @@ export default function AdminPage() {
         </header>
 
         {/* Role badge */}
-        <div className="max-w-lg mx-auto px-4 pt-2">
+        <div className="max-w-[1400px] mx-auto px-4 pt-2">
           <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full
             ${isAdmin ? 'bg-brand-primary/10 text-brand-primary' : 'bg-blue-50 text-blue-600'}`}>
             {isAdmin ? <ShieldCheck size={11} /> : <Users size={11} />}
@@ -1302,7 +1302,7 @@ export default function AdminPage() {
         </div>
 
         {/* Tab switcher */}
-        <div className="max-w-lg mx-auto px-4 pt-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="max-w-[1400px] mx-auto px-4 pt-2 flex gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('orders')}
             className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm transition-colors
@@ -1362,7 +1362,7 @@ export default function AdminPage() {
           )}
         </div>
 
-        <div className="max-w-lg mx-auto px-4 py-5 space-y-5">
+        <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5">
 
           {/* ── REVIEWS TAB ─────────────────────────────────── */}
           {activeTab === 'reviews' && isAdmin && (
@@ -1581,7 +1581,7 @@ export default function AdminPage() {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <StatCard
               icon={<ShoppingBag size={18} />}
               label="Total Orders"
@@ -1642,7 +1642,7 @@ export default function AdminPage() {
               <p className="text-gray-400 font-semibold">No orders for this day</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {filtered.map(order => (
                 <button
                   key={order.id}
@@ -2074,7 +2074,7 @@ export default function AdminPage() {
               ) : (
                 <button
                   onClick={() => setPromoForm({ title: '', subtitle: '', code: '', active: true })}
-                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-brand-orange/40 rounded-2xl py-4 text-brand-primary font-bold text-sm active:bg-brand-primary/5"
+                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-brand-primary/40 rounded-2xl py-4 text-brand-primary font-bold text-sm active:bg-brand-primary/5"
                 >
                   <Plus size={16} /> Create New Promo
                 </button>
@@ -2283,7 +2283,7 @@ export default function AdminPage() {
                           <div key={i} className="flex items-center gap-2">
                             <span className="w-8 text-xs font-bold text-gray-500">{day}</span>
                             <label className="flex items-center gap-1 cursor-pointer">
-                              <input type="checkbox" checked={!hours.closed} onChange={e => update('closed', !e.target.checked)} className="accent-brand-orange" />
+                              <input type="checkbox" checked={!hours.closed} onChange={e => update('closed', !e.target.checked)} className="accent-brand-primary" />
                               <span className="text-xs text-gray-500">Open</span>
                             </label>
                             {!hours.closed && <>

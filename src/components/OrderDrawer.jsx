@@ -319,7 +319,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                   {item.description && (
                     <p className="text-xs text-gray-400 leading-snug mt-0.5">{item.description}</p>
                   )}
-                  <p className="text-brand-orange font-semibold text-sm mt-1">
+                  <p className="text-brand-primary font-semibold text-sm mt-1">
                     {formatGHS(item.price)} × {item.quantity} = {formatGHS(item.price * item.quantity)}
                   </p>
                 </div>
@@ -333,7 +333,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                   <span className="w-5 text-center font-extrabold text-sm">{item.quantity}</span>
                   <button
                     onClick={() => addItem(item)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-brand-brown text-white shadow-sm"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-brand-dark text-white shadow-sm"
                   >
                     <Plus size={12} strokeWidth={3} />
                   </button>
@@ -359,7 +359,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
               <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
                 Your Name
                 {customer && name === customer.name && (
-                  <span className="ml-2 normal-case font-normal text-brand-orange">
+                  <span className="ml-2 normal-case font-normal text-brand-primary">
                     · from your account
                   </span>
                 )}
@@ -369,7 +369,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                 value={name}
                 onChange={e => { setName(e.target.value); setFieldErrors(p => ({ ...p, name: '' })) }}
                 placeholder="e.g. Kwame Mensah"
-                className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-orange transition-colors ${fieldErrors.name ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
+                className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-primary transition-colors ${fieldErrors.name ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
               />
               {fieldErrors.name && (
                 <p className="text-red-500 text-xs font-semibold mt-1 pl-1">{fieldErrors.name}</p>
@@ -384,7 +384,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                 <select
                   value={location}
                   onChange={e => { setLocation(e.target.value); setFieldErrors(p => ({ ...p, location: '' })) }}
-                  className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-orange appearance-none bg-white transition-colors ${fieldErrors.location ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
+                  className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-primary appearance-none bg-white transition-colors ${fieldErrors.location ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
                 >
                   <option value="">Select location…</option>
                   {[...deliveryLocations].sort((a, b) => {
@@ -440,7 +440,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                 value={momoNum}
                 onChange={e => { setMomoNum(formatMoMo(e.target.value)); setFieldErrors(p => ({ ...p, momo: '' })) }}
                 placeholder="024 XXX XXXX"
-                className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-orange transition-colors ${fieldErrors.momo ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
+                className={`w-full border-2 rounded-xl px-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-primary transition-colors ${fieldErrors.momo ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}
               />
               {fieldErrors.momo ? (
                 <p className="text-red-500 text-xs font-semibold mt-1 pl-1">{fieldErrors.momo}</p>
@@ -462,7 +462,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                 placeholder="e.g. No onions, extra pepper, less rice…"
                 rows={2}
                 maxLength={200}
-                className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:border-brand-orange transition-colors resize-none"
+                className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:border-brand-primary transition-colors resize-none"
               />
               <p className="text-[11px] text-gray-400 mt-1 text-right">
                 {notes.length}/200
@@ -488,13 +488,13 @@ export default function OrderDrawer({ onPaymentSuccess }) {
                 value={otp}
                 onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 placeholder="Enter OTP code"
-                className="w-full border-2 border-brand-orange rounded-xl px-4 py-3 text-xl font-extrabold tracking-widest text-center outline-none"
+                className="w-full border-2 border-brand-primary rounded-xl px-4 py-3 text-xl font-extrabold tracking-widest text-center outline-none"
                 autoFocus
               />
               <button
                 onClick={handleSubmitOtp}
                 disabled={otpLoading || otp.length < 4}
-                className="w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-lg active:bg-brand-dark transition-colors shadow-lg disabled:opacity-60"
+                className="w-full bg-brand-dark text-white font-extrabold rounded-2xl py-4 text-lg active:bg-brand-dark transition-colors shadow-lg disabled:opacity-60"
               >
                 {otpLoading ? 'Verifying…' : 'Confirm Payment'}
               </button>
@@ -507,7 +507,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
             </div>
           ) : loading ? (
             <div className="flex flex-col items-center gap-3 py-4">
-              <Loader2 size={32} className="animate-spin text-brand-orange" />
+              <Loader2 size={32} className="animate-spin text-brand-primary" />
               <p className="font-bold text-brand-dark text-center">
                 Confirming your payment…
               </p>
@@ -525,7 +525,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
               </p>
               <button
                 onClick={handlePlaceOrder}
-                className="w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-lg active:bg-brand-dark transition-colors shadow-lg"
+                className="w-full bg-brand-dark text-white font-extrabold rounded-2xl py-4 text-lg active:bg-brand-dark transition-colors shadow-lg"
               >
                 Place Order & Pay {formatGHS(totalAmount)}
               </button>

@@ -73,9 +73,9 @@ export default function InstallBanner() {
 
     // Chrome on iOS: share icon is top-right. Safari: share icon is bottom-center.
     const instruction = isSafari
-      ? <>Tap the <ShareIcon className="inline w-4 h-4 mb-0.5 text-brand-orange" /> <span className="font-bold text-white">Share</span> button at the <span className="font-bold text-white">bottom</span> of your screen, then tap <span className="font-bold text-white">Add to Home Screen</span></>
+      ? <>Tap the <ShareIcon className="inline w-4 h-4 mb-0.5 text-brand-primary" /> <span className="font-bold text-white">Share</span> button at the <span className="font-bold text-white">bottom</span> of your screen, then tap <span className="font-bold text-white">Add to Home Screen</span></>
       : isChrome
-      ? <>Tap the <ShareIcon className="inline w-4 h-4 mb-0.5 text-brand-orange" /> <span className="font-bold text-white">Share</span> button at the <span className="font-bold text-white">top right</span> of Chrome, then tap <span className="font-bold text-white">Add to Home Screen</span></>
+      ? <>Tap the <ShareIcon className="inline w-4 h-4 mb-0.5 text-brand-primary" /> <span className="font-bold text-white">Share</span> button at the <span className="font-bold text-white">top right</span> of Chrome, then tap <span className="font-bold text-white">Add to Home Screen</span></>
       : <>Tap your browser&apos;s <span className="font-bold text-white">Share</span> or <span className="font-bold text-white">Menu</span> button, then choose <span className="font-bold text-white">Add to Home Screen</span></>
 
     // Arrow points down for Safari (toolbar at bottom), up for Chrome (toolbar at top)
@@ -134,7 +134,7 @@ export default function InstallBanner() {
         </div>
         <button
           onClick={handleAndroidInstall}
-          className="flex-shrink-0 bg-brand-orange text-white font-bold text-xs px-4 py-2 rounded-xl"
+          className="flex-shrink-0 bg-brand-primary text-white font-bold text-xs px-4 py-2 rounded-xl"
         >
           Install
         </button>

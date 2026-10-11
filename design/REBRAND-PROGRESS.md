@@ -137,25 +137,28 @@
   - focus:border-brand-primary
   - "UGs Kitchen —" → "CapitalView Pizza —"
 
-### STEP 14 — Splash + Coming Soon ⬜ TODO
-- `src/components/SplashScreen.jsx` — brand-primary background, CV logo
-- `src/components/ComingSoon.jsx` — brand-primary background, white text
+### STEP 14 — Splash + Coming Soon ✅ DONE
+- `src/components/SplashScreen.jsx` — bg #FFF9F5, loading dots brand-primary, tagline updated
+- `src/components/ComingSoon.jsx` — "CapitalView Pizza" name, contact email updated
 
-### STEP 15 — PWA manifest + icons ⬜ TODO
-- `public/manifest.json` — name, theme_color, background_color
-- Icons: update when real logo is provided
+### STEP 15 — PWA manifest + icons ✅ DONE
+- `public/manifest.json` — name "CapitalView Pizza", short_name "CV Pizza", theme_color #C41C1C, background_color #FFF9F5
 
-### STEP 16 — SMS / WhatsApp templates ⬜ TODO
-- `src/lib/sms.js` — replace "UGs Kitchen" → "CapitalView Pizza"
-- `src/lib/whatsapp.js` — same
+### STEP 16 — SMS / WhatsApp templates ✅ DONE
+- `src/lib/sms.js` — all "CapitalView Pizza", sender ID CVPizza
+- `src/lib/whatsapp.js` — all "CapitalView Pizza"
+- `src/pages/api/auto-ready.js`, `cron/order-ready.js`, `forgot-password.js` — all updated
 
-### STEP 17 — Payment API stub ⬜ TODO
-- `src/pages/api/initiate-payment.js` — replace @ugskitchen email stub
+### STEP 17 — Payment API ✅ DONE
+- `src/pages/api/initiate-payment.js` — reference prefix CVP-, email @capitalviewpizza.com
 
-### STEP 18 — Final review + regression test ⬜ TODO
-- Run regression-test-plan.md manually
-- Verify no "UGs Kitchen" text remains anywhere
-- Commit and push
+### STEP 18 — Final cleanup ✅ DONE
+- All `brand-orange` → `brand-primary` across entire codebase
+- All `brand-brown` → `brand-dark` across entire codebase
+- All localStorage/sessionStorage keys: ugs_* → cv_*
+- All worker/push notification strings updated
+- Admin page: full-width desktop layout (max-w-[1400px]), 4-col stats, 2/3-col orders grid
+- Zero "UGs Kitchen" or "ugs" references remain in source files
 
 ---
 

@@ -61,7 +61,7 @@ function LoginScreen({ onLogin }) {
             onChange={e => setUsername(e.target.value)}
             placeholder="Username"
             autoCapitalize="none"
-            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-sm outline-none focus:border-brand-orange transition-colors"
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-sm outline-none focus:border-brand-primary transition-colors"
             autoFocus
             required
           />
@@ -71,14 +71,14 @@ function LoginScreen({ onLogin }) {
             value={pin}
             onChange={e => setPin(e.target.value)}
             placeholder="PIN"
-            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-lg tracking-widest outline-none focus:border-brand-orange transition-colors"
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-lg tracking-widest outline-none focus:border-brand-primary transition-colors"
             required
           />
           {error && <p className="text-xs text-red-500 font-semibold">{error}</p>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-orange text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-50"
+            className="w-full bg-brand-primary text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-50"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
@@ -133,7 +133,7 @@ function OrderCard({ order, onDeliver, delivering }) {
         ) : (
           <div className="mt-1 space-y-1.5">
             <div className="flex items-center gap-2 bg-brand-cream rounded-xl px-3 py-2.5">
-              <MapPin size={16} className="text-brand-orange flex-shrink-0" />
+              <MapPin size={16} className="text-brand-primary flex-shrink-0" />
               <span className="text-sm font-bold text-brand-dark">{zone}</span>
             </div>
             {mapsLink && (
@@ -161,7 +161,7 @@ function OrderCard({ order, onDeliver, delivering }) {
         ))}
         <div className="flex justify-between text-sm pt-1 border-t border-gray-100">
           <span className="font-bold text-gray-500">Total</span>
-          <span className="font-extrabold text-brand-orange">{formatGHS(order.total_amount)}</span>
+          <span className="font-extrabold text-brand-primary">{formatGHS(order.total_amount)}</span>
         </div>
       </div>
 

@@ -36,7 +36,7 @@ function CopyButton({ text }) {
   return (
     <button
       onClick={copy}
-      className="ml-2 text-brand-primary hover:text-brand-brown transition-colors"
+      className="ml-2 text-brand-primary hover:text-brand-dark transition-colors"
       title="Copy"
     >
       {copied ? <Check size={13} /> : <Copy size={13} />}

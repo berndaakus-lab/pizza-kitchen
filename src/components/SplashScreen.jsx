@@ -28,7 +28,7 @@ export default function SplashScreen() {
     <div
       className="fixed inset-0 z-[999] flex flex-col items-center justify-center"
       style={{
-        backgroundColor: '#FFF8F0',
+        backgroundColor: '#FFF9F5',
         transition: 'opacity 0.5s ease',
         opacity: hiding ? 0 : 1,
       }}
@@ -52,7 +52,7 @@ export default function SplashScreen() {
         {[0, 1, 2].map(i => (
           <div
             key={i}
-            className="w-2 h-2 rounded-full bg-brand-orange"
+            className="w-2 h-2 rounded-full bg-brand-primary"
             style={{
               animation: `splashDot 0.9s ease-in-out ${i * 0.2}s infinite alternate`,
             }}

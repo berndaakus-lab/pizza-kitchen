@@ -38,7 +38,7 @@ function ReviewCard({ review }) {
   return (
     <div className="bg-white rounded-2xl p-4 shadow-sm border border-brand-muted flex-shrink-0 w-72 snap-start">
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-9 h-9 rounded-full bg-brand-orange flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-full bg-brand-primary flex items-center justify-center flex-shrink-0">
           <span className="text-white font-extrabold text-xs">{initials}</span>
         </div>
         <div className="flex-1 min-w-0">
@@ -78,7 +78,7 @@ export default function ReviewSection() {
     <section className="max-w-lg mx-auto px-4 py-6">
       <div className="mb-4">
         <h2 className="text-lg font-extrabold text-brand-dark flex items-center gap-2">
-          <MessageSquare size={18} className="text-brand-orange" />
+          <MessageSquare size={18} className="text-brand-primary" />
           Customer Reviews
         </h2>
         {avgRating && (
