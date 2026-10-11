@@ -105,7 +105,7 @@ export default function AuthModal({ onClose }) {
               </p>
               <button
                 onClick={() => { setShowForgot(false); setFpDone(false); setFpPhone(''); switchTab('credentials') }}
-                className="mt-5 w-full bg-brand-brown text-white font-extrabold rounded-2xl py-3 text-sm"
+                className="mt-5 w-full bg-brand-primary text-white font-extrabold rounded-2xl py-3 text-sm"
               >
                 Go to Sign In
               </button>
@@ -122,7 +122,7 @@ export default function AuthModal({ onClose }) {
                     type="tel" inputMode="numeric"
                     value={fpPhone} onChange={e => setFpPhone(formatPhone(e.target.value))}
                     placeholder="024 XXX XXXX"
-                    className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-orange transition-colors"
+                    className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-primary transition-colors"
                     required
                   />
                 </div>
@@ -135,7 +135,7 @@ export default function AuthModal({ onClose }) {
 
               <button
                 type="submit" disabled={fpLoading}
-                className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60"
               >
                 {fpLoading ? 'Sending…' : 'Send New Password via SMS'}
               </button>
@@ -194,14 +194,14 @@ export default function AuthModal({ onClose }) {
                 <input type="tel" inputMode="numeric"
                   value={phone} onChange={e => setPhone(formatPhone(e.target.value))}
                   placeholder="024 XXX XXXX"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
               <p className="text-[11px] text-gray-400 mt-1">Valid 10-digit Ghana number</p>
             </div>
             {error && <p className="text-red-500 text-sm font-semibold bg-red-50 rounded-xl px-4 py-3">{error}</p>}
             <button type="submit" disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
               <LogIn size={18} /> {loading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
@@ -216,7 +216,7 @@ export default function AuthModal({ onClose }) {
                 <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input value={username} onChange={e => setUsername(e.target.value)}
                   placeholder="e.g. kwame456"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
             </div>
@@ -227,7 +227,7 @@ export default function AuthModal({ onClose }) {
                 <input type={showPassword ? 'text' : 'password'}
                   value={password} onChange={e => setPassword(e.target.value)}
                   placeholder="Your password"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-10 py-3 text-base font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-10 py-3 text-base font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
                 <button type="button" onClick={() => setShowPassword(v => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -240,14 +240,14 @@ export default function AuthModal({ onClose }) {
             </div>
             {error && <p className="text-red-500 text-sm font-semibold bg-red-50 rounded-xl px-4 py-3">{error}</p>}
             <button type="submit" disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
               <KeyRound size={18} /> {loading ? 'Signing in…' : 'Sign In'}
             </button>
             {/* Forgot password link */}
             <p className="text-center text-xs text-gray-400">
               Forgot your password?{' '}
               <button type="button" onClick={() => setShowForgot(true)}
-                className="text-brand-orange font-semibold">
+                className="text-brand-primary font-semibold">
                 Reset via SMS
               </button>
             </p>
@@ -263,7 +263,7 @@ export default function AuthModal({ onClose }) {
                 <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input type="text" value={name} onChange={e => setName(e.target.value)}
                   placeholder="e.g. Kwame Mensah"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
             </div>
@@ -274,14 +274,14 @@ export default function AuthModal({ onClose }) {
                 <input type="tel" inputMode="numeric"
                   value={phone} onChange={e => setPhone(formatPhone(e.target.value))}
                   placeholder="024 XXX XXXX"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 text-base font-semibold tracking-widest outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
               <p className="text-[11px] text-gray-400 mt-1">Valid 10-digit Ghana number</p>
             </div>
             {error && <p className="text-red-500 text-sm font-semibold bg-red-50 rounded-xl px-4 py-3">{error}</p>}
             <button type="submit" disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base disabled:opacity-60">
               <UserPlus size={18} /> {loading ? 'Creating…' : 'Create Account'}
             </button>
           </form>
@@ -289,7 +289,7 @@ export default function AuthModal({ onClose }) {
 
         <p className="text-center text-xs text-gray-400 mt-4">
           Just ordering?{' '}
-          <button onClick={onClose} className="text-brand-orange font-semibold">Continue as guest</button>
+          <button onClick={onClose} className="text-brand-primary font-semibold">Continue as guest</button>
         </p>
       </div>
     </div>

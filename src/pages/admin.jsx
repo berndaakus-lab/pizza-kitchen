@@ -13,12 +13,12 @@ import {
 } from 'lucide-react'
 
 const STATUS_STYLES = {
-  paid:             'bg-green-100 text-green-700',
-  preparing:        'bg-blue-100 text-blue-700',
-  ready:            'bg-purple-100 text-purple-700',
-  delivered:        'bg-gray-100 text-gray-600',
-  failed:           'bg-red-100 text-red-600',
-  cancelled:        'bg-red-100 text-red-600',
+  paid:             'bg-blue-50 text-blue-700',
+  preparing:        'bg-brand-cream text-brand-primary',
+  ready:            'bg-green-100 text-green-700',
+  delivered:        'bg-brand-muted text-brand-text-subtle',
+  failed:           'bg-red-100 text-brand-error',
+  cancelled:        'bg-red-100 text-brand-error',
   pending:          'bg-yellow-100 text-yellow-700',
   awaiting_payment: 'bg-yellow-100 text-yellow-700',
 }
@@ -140,9 +140,11 @@ function LoginScreen({ onLogin }) {
   return (
     <div className="min-h-screen bg-brand-cream flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl p-8 w-full max-w-xs shadow-xl text-center">
-        <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-14 h-14 object-contain mx-auto mb-4" />
+        <div className="w-14 h-14 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
+          <span className="text-white font-black text-xl leading-none">CV</span>
+        </div>
         <h1 className="text-xl font-extrabold text-brand-dark mb-1">Kitchen Staff Login</h1>
-        <p className="text-xs text-gray-400 mb-6">UGs Kitchen · Staff &amp; Admin</p>
+        <p className="text-xs text-gray-400 mb-6">CapitalView Pizza · Staff &amp; Admin</p>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
@@ -151,7 +153,7 @@ function LoginScreen({ onLogin }) {
             onChange={e => setUsername(e.target.value)}
             placeholder="Username"
             autoCapitalize="none"
-            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-sm outline-none focus:border-brand-orange transition-colors"
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-sm outline-none focus:border-brand-primary transition-colors"
             autoFocus
             required
           />
@@ -161,14 +163,14 @@ function LoginScreen({ onLogin }) {
             value={pin}
             onChange={e => setPin(e.target.value)}
             placeholder="PIN"
-            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center text-2xl tracking-widest font-bold outline-none focus:border-brand-orange transition-colors"
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-center text-2xl tracking-widest font-bold outline-none focus:border-brand-primary transition-colors"
             required
           />
           {error && <p className="text-red-500 text-sm font-semibold">{error}</p>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-brown text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
+            className="w-full bg-brand-primary text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
           >
             {loading ? 'Checking…' : 'Enter'}
           </button>
@@ -188,7 +190,7 @@ function LoginScreen({ onLogin }) {
 // ── Stat Card ─────────────────────────────────────────────────
 function StatCard({ icon, label, value, sub, color = 'orange' }) {
   const colors = {
-    orange: 'bg-orange-50 text-brand-orange',
+    orange: 'bg-brand-cream text-brand-primary',
     green:  'bg-green-50 text-green-600',
     blue:   'bg-blue-50 text-blue-600',
     red:    'bg-red-50 text-red-500',
@@ -291,7 +293,7 @@ function CategoryImageManager({ categories, onUpdate }) {
                     )}
                     {busy && (
                       <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                        <span className="text-brand-orange text-xs font-bold animate-pulse">…</span>
+                        <span className="text-brand-primary text-xs font-bold animate-pulse">…</span>
                       </div>
                     )}
                   </div>
@@ -302,14 +304,14 @@ function CategoryImageManager({ categories, onUpdate }) {
                       <p className="text-[11px] text-gray-400 truncate mt-0.5">{cat.description}</p>
                     )}
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                      <label className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'bg-brand-muted text-brand-brown hover:bg-brand-brown hover:text-white'}`}>
+                      <label className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'bg-brand-muted text-brand-brown hover:bg-brand-primary hover:text-white'}`}>
                         {busy ? 'Uploading…' : imgSrc ? '📷 Change photo' : '📷 Upload photo'}
                         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => handleFileChange(cat, e)} />
                       </label>
                       {!isEditing && (
                         <button
                           onClick={() => setEditing({ id: cat.id, name: cat.name ?? '', description: cat.description ?? '' })}
-                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-brown hover:bg-brand-brown hover:text-white transition-colors"
+                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-brown hover:bg-brand-primary hover:text-white transition-colors"
                         >
                           ✏️ Edit text
                         </button>
@@ -329,7 +331,7 @@ function CategoryImageManager({ categories, onUpdate }) {
                       <input
                         value={editing.name}
                         onChange={e => setEditing(p => ({ ...p, name: e.target.value }))}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-brand-orange bg-white"
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
                       />
                     </div>
                     <div>
@@ -339,14 +341,14 @@ function CategoryImageManager({ categories, onUpdate }) {
                         onChange={e => setEditing(p => ({ ...p, description: e.target.value }))}
                         rows={2}
                         placeholder="e.g. Choice of fried rice, jollof or spaghetti with chicken"
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-orange bg-white resize-none"
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-primary bg-white resize-none"
                       />
                     </div>
                     <div className="flex gap-2">
                       <button
                         onClick={saveTextEdits}
                         disabled={saving || !editing.name.trim()}
-                        className="flex-1 text-xs font-bold bg-brand-brown text-white rounded-lg py-2 disabled:opacity-50"
+                        className="flex-1 text-xs font-bold bg-brand-primary text-white rounded-lg py-2 disabled:opacity-50"
                       >
                         {saving ? 'Saving…' : 'Save'}
                       </button>
@@ -460,7 +462,7 @@ function OrderModal({ order, onClose, onStatusChange, onAddTime }) {
                 <button
                   key={mins}
                   onClick={() => onAddTime(order.id, mins)}
-                  className="flex-1 py-2 rounded-xl text-xs font-bold border-2 border-brand-orange text-brand-orange active:bg-orange-50 transition-colors"
+                  className="flex-1 py-2 rounded-xl text-xs font-bold border-2 border-brand-orange text-brand-primary active:bg-brand-cream transition-colors"
                 >
                   +{mins} min
                 </button>
@@ -479,7 +481,7 @@ function OrderModal({ order, onClose, onStatusChange, onAddTime }) {
                 onClick={() => onStatusChange(order.id, s)}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border-2 transition-colors
                   ${order.status === s
-                    ? 'border-brand-brown bg-brand-brown text-white'
+                    ? 'border-brand-brown bg-brand-primary text-white'
                     : 'border-gray-200 text-gray-600 active:bg-gray-50'
                   }`}
               >
@@ -497,7 +499,7 @@ function Row({ label, value, bold }) {
   return (
     <div className="flex justify-between">
       <span className="text-gray-500">{label}</span>
-      <span className={`font-semibold text-right ${bold ? 'text-brand-orange text-base' : 'text-brand-dark'}`}>
+      <span className={`font-semibold text-right ${bold ? 'text-brand-primary text-base' : 'text-brand-dark'}`}>
         {value}
       </span>
     </div>
@@ -541,7 +543,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               <select
                 value={form.branch_id}
                 onChange={e => set('branch_id', e.target.value)}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange bg-white"
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
                 required
               >
                 <option value="">Select branch…</option>
@@ -557,7 +559,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               value={form.name}
               onChange={e => set('name', e.target.value)}
               placeholder="e.g. Jollof Rice + Chicken"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
               required
             />
           </div>
@@ -570,7 +572,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               onChange={e => set('description', e.target.value)}
               placeholder="Short description…"
               rows={2}
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange resize-none"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary resize-none"
             />
           </div>
 
@@ -585,7 +587,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
                 value={form.price}
                 onChange={e => set('price', e.target.value)}
                 placeholder="0.00"
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
                 required
               />
             </div>
@@ -594,7 +596,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               <select
                 value={form.category_id ?? ''}
                 onChange={e => set('category_id', e.target.value)}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange bg-white"
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
               >
                 <option value="">None</option>
                 {branchCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -611,7 +613,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
                 min="0"
                 value={form.sort_order ?? 0}
                 onChange={e => set('sort_order', e.target.value)}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
               />
             </div>
             <div>
@@ -622,7 +624,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
                 max="120"
                 value={form.wait_time_minutes ?? 30}
                 onChange={e => set('wait_time_minutes', e.target.value)}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
               />
             </div>
           </div>
@@ -634,7 +636,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               value={form.image ?? ''}
               onChange={e => set('image', e.target.value)}
               placeholder="https://…"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
             />
           </div>
 
@@ -653,7 +655,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               type="button"
               onClick={() => set('is_popular', !form.is_popular)}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border-2 transition-colors
-                ${form.is_popular ? 'border-brand-orange bg-orange-50 text-brand-orange' : 'border-gray-200 bg-white text-gray-500'}`}
+                ${form.is_popular ? 'border-brand-orange bg-brand-cream text-brand-primary' : 'border-gray-200 bg-white text-gray-500'}`}
             >
               <Star size={14} fill={form.is_popular ? '#F38F1D' : 'none'} stroke={form.is_popular ? '#F38F1D' : 'currentColor'} />
               Popular
@@ -663,7 +665,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-brand-brown text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
+            className="w-full bg-brand-primary text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
           >
             {saving ? 'Saving…' : isNew ? 'Add Item' : 'Save Changes'}
           </button>
@@ -706,7 +708,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               value={form.name}
               onChange={e => set('name', e.target.value)}
               placeholder="e.g. Ama Boateng"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
               required
             />
           </div>
@@ -718,7 +720,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               onChange={e => set('username', e.target.value.toLowerCase())}
               placeholder="e.g. ama"
               autoCapitalize="none"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
               required
             />
           </div>
@@ -733,7 +735,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               value={form.pin}
               onChange={e => set('pin', e.target.value)}
               placeholder="4-digit PIN"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-center text-xl tracking-widest font-bold outline-none focus:border-brand-orange"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-center text-xl tracking-widest font-bold outline-none focus:border-brand-primary"
               required={isNew}
             />
           </div>
@@ -743,7 +745,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
             <select
               value={form.branch_id ?? ''}
               onChange={e => set('branch_id', e.target.value)}
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange bg-white"
+              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
             >
               <option value="">All Branches</option>
               {branches.map(b => (
@@ -759,7 +761,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               {[
                 { value: 'staff',    label: '👨‍🍳 Kitchen',  color: 'border-blue-400 bg-blue-50 text-blue-600' },
                 { value: 'delivery', label: '🛵 Delivery',   color: 'border-green-500 bg-green-50 text-green-700' },
-                { value: 'admin',    label: '🛡 Admin',      color: 'border-brand-orange bg-orange-50 text-brand-orange' },
+                { value: 'admin',    label: '🛡 Admin',      color: 'border-brand-orange bg-brand-cream text-brand-primary' },
               ].map(({ value, label, color }) => (
                 <button
                   key={value}
@@ -773,7 +775,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
               ))}
             </div>
             {form.role === 'admin' && (
-              <p className="text-[11px] text-brand-orange font-semibold mt-2">
+              <p className="text-[11px] text-brand-primary font-semibold mt-2">
                 ⚠️ Admin can access all tabs including Menu, Reviews, and Staff management.
               </p>
             )}
@@ -787,7 +789,7 @@ function StaffFormModal({ item, branches, onSave, onClose, saving }) {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-brand-brown text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
+            className="w-full bg-brand-primary text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
           >
             {saving ? 'Saving…' : isNew ? 'Create Account' : 'Save Changes'}
           </button>
@@ -1261,7 +1263,7 @@ export default function AdminPage() {
   return (
     <>
       <Head>
-        <title>Admin · UGs Kitchen</title>
+        <title>Admin · CapitalView Pizza</title>
         <meta name="robots" content="noindex,nofollow" />
       </Head>
 
@@ -1271,7 +1273,7 @@ export default function AdminPage() {
           <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-[60px]">
             <div>
               <p className="font-extrabold text-brand-dark leading-tight">Kitchen Admin</p>
-              <p className="text-[11px] text-gray-400">UGs Kitchen · Owner Dashboard</p>
+              <p className="text-[11px] text-gray-400">CapitalView Pizza · Owner Dashboard</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1293,7 +1295,7 @@ export default function AdminPage() {
         {/* Role badge */}
         <div className="max-w-lg mx-auto px-4 pt-2">
           <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full
-            ${isAdmin ? 'bg-brand-orange/10 text-brand-orange' : 'bg-blue-50 text-blue-600'}`}>
+            ${isAdmin ? 'bg-brand-primary/10 text-brand-primary' : 'bg-blue-50 text-blue-600'}`}>
             {isAdmin ? <ShieldCheck size={11} /> : <Users size={11} />}
             {isAdmin ? `Admin · ${currentUser.name}` : `Staff · ${currentUser.name}`}
           </span>
@@ -1316,7 +1318,7 @@ export default function AdminPage() {
             >
               <MessageSquare size={15} /> Reviews
               {reviews.length > 0 && (
-                <span className="bg-brand-orange text-white text-[10px] font-extrabold rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="bg-brand-primary text-white text-[10px] font-extrabold rounded-full w-4 h-4 flex items-center justify-center">
                   {reviews.length}
                 </span>
               )}
@@ -1441,13 +1443,13 @@ export default function AdminPage() {
                     type="date"
                     value={selectedDate}
                     onChange={e => setSelectedDate(e.target.value)}
-                    className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 font-semibold text-sm outline-none focus:border-brand-orange appearance-none bg-white"
+                    className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 font-semibold text-sm outline-none focus:border-brand-primary appearance-none bg-white"
                   />
                 </div>
                 {!isToday && (
                   <button
                     onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                    className="px-3 py-2.5 bg-brand-brown text-white text-sm font-bold rounded-xl flex-shrink-0"
+                    className="px-3 py-2.5 bg-brand-primary text-white text-sm font-bold rounded-xl flex-shrink-0"
                   >
                     Today
                   </button>
@@ -1478,7 +1480,7 @@ export default function AdminPage() {
                       onClick={() => handleExport('day')}
                       className="w-full flex items-center gap-3 px-4 py-3 text-sm text-brand-dark hover:bg-brand-cream active:bg-brand-cream transition-colors"
                     >
-                      <CalendarDays size={16} className="text-brand-orange flex-shrink-0" />
+                      <CalendarDays size={16} className="text-brand-primary flex-shrink-0" />
                       <div className="text-left">
                         <p className="font-bold">Daily Report</p>
                         <p className="text-xs text-gray-400">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
@@ -1490,7 +1492,7 @@ export default function AdminPage() {
                       onClick={() => handleExport('month')}
                       className="w-full flex items-center gap-3 px-4 py-3 text-sm text-brand-dark hover:bg-brand-cream active:bg-brand-cream transition-colors"
                     >
-                      <Calendar size={16} className="text-brand-orange flex-shrink-0" />
+                      <Calendar size={16} className="text-brand-primary flex-shrink-0" />
                       <div className="text-left">
                         <p className="font-bold">Monthly Report</p>
                         <p className="text-xs text-gray-400">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-GH', { month: 'long', year: 'numeric' })}</p>
@@ -1501,26 +1503,26 @@ export default function AdminPage() {
                     {/* Custom date range */}
                     <div className="px-4 py-3 space-y-2">
                       <p className="text-xs font-bold text-brand-dark flex items-center gap-1.5">
-                        <FileSpreadsheet size={14} className="text-brand-orange" /> Custom Date Range
+                        <FileSpreadsheet size={14} className="text-brand-primary" /> Custom Date Range
                       </p>
                       <div className="flex gap-2 items-center">
                         <input
                           type="date"
                           value={exportFrom}
                           onChange={e => setExportFrom(e.target.value)}
-                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-orange"
+                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
                         />
                         <span className="text-xs text-gray-400 flex-shrink-0">to</span>
                         <input
                           type="date"
                           value={exportTo}
                           onChange={e => setExportTo(e.target.value)}
-                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-orange"
+                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
                         />
                       </div>
                       <button
                         onClick={() => handleExport('range')}
-                        className="w-full bg-brand-orange text-white text-xs font-extrabold rounded-lg py-2 active:bg-brand-brown transition-colors"
+                        className="w-full bg-brand-primary text-white text-xs font-extrabold rounded-lg py-2 active:bg-brand-primary transition-colors"
                       >
                         Download Range
                       </button>
@@ -1531,7 +1533,7 @@ export default function AdminPage() {
                       onClick={() => handleExport('all')}
                       className="w-full flex items-center gap-3 px-4 py-3 text-sm text-brand-dark hover:bg-brand-cream active:bg-brand-cream transition-colors"
                     >
-                      <Download size={16} className="text-brand-orange flex-shrink-0" />
+                      <Download size={16} className="text-brand-primary flex-shrink-0" />
                       <div className="text-left">
                         <p className="font-bold">All Orders</p>
                         <p className="text-xs text-gray-400">Every order ever — no date filter</p>
@@ -1552,7 +1554,7 @@ export default function AdminPage() {
           {currentUser?.branch_id ? (
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Branch</span>
-              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-orange text-white">
+              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-primary text-white">
                 {branches.find(b => b.id === currentUser.branch_id)?.name ?? 'Your Branch'}
               </span>
             </div>
@@ -1666,7 +1668,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <p className="font-extrabold text-brand-orange">{formatGHS(order.total_amount)}</p>
+                      <p className="font-extrabold text-brand-primary">{formatGHS(order.total_amount)}</p>
                       <Eye size={14} className="text-gray-300 mt-1 ml-auto" />
                     </div>
                   </div>
@@ -1699,14 +1701,14 @@ export default function AdminPage() {
                         className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors
                           ${menuBranch === b.id ? 'bg-brand-dark text-white' : 'bg-white border border-gray-200 text-gray-600'}`}
                       >
-                        {b.name.replace('UGs Kitchen — ', '')}
+                        {b.name.replace('CapitalView Pizza —', '')}
                       </button>
                     ))}
                   </div>
                 )}
                 <button
                   onClick={() => setMenuForm({ name: '', description: '', price: '', image: '', is_available: true, is_popular: false, sort_order: 0, category_id: '', branch_id: menuBranch !== 'all' ? menuBranch : (branches[0]?.id ?? ''), wait_time_minutes: 30 })}
-                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-brown text-white font-bold text-sm px-4 py-2 rounded-xl active:bg-brand-dark"
+                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-primary text-white font-bold text-sm px-4 py-2 rounded-xl active:bg-brand-dark"
                 >
                   <Plus size={15} /> Add Item
                 </button>
@@ -1719,7 +1721,7 @@ export default function AdminPage() {
                   value={menuSearch}
                   onChange={e => { setMenuSearch(e.target.value); setMenuPage(0) }}
                   placeholder="Search menu items…"
-                  className="w-full border-2 border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full border-2 border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
                 <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -1775,11 +1777,11 @@ export default function AdminPage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <p className="font-bold text-brand-dark text-sm truncate">{item.name}</p>
                             {item.is_popular && (
-                              <span className="text-[9px] font-extrabold bg-orange-100 text-brand-orange px-1.5 py-0.5 rounded-full">★ Popular</span>
+                              <span className="text-[9px] font-extrabold bg-brand-cream text-brand-primary px-1.5 py-0.5 rounded-full">★ Popular</span>
                             )}
                           </div>
                           <p className="text-xs text-gray-400">{item.categories?.name ?? '—'}</p>
-                          <p className="text-sm font-extrabold text-brand-orange mt-0.5">{formatGHS(item.price)}</p>
+                          <p className="text-sm font-extrabold text-brand-primary mt-0.5">{formatGHS(item.price)}</p>
                         </div>
                         {/* Inline actions */}
                         <div className="flex items-center gap-1 flex-shrink-0">
@@ -1858,7 +1860,7 @@ export default function AdminPage() {
                 </div>
                 <button
                   onClick={() => setStaffForm({ name: '', username: '', pin: '', role: 'staff', is_active: true, branch_id: '' })}
-                  className="flex items-center gap-1.5 bg-brand-brown text-white font-bold text-sm px-4 py-2 rounded-xl active:bg-brand-dark"
+                  className="flex items-center gap-1.5 bg-brand-primary text-white font-bold text-sm px-4 py-2 rounded-xl active:bg-brand-dark"
                 >
                   <Plus size={15} /> Add Staff
                 </button>
@@ -1891,14 +1893,14 @@ export default function AdminPage() {
                       <div className="flex items-center gap-3">
                         {/* Avatar */}
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-extrabold text-sm
-                          ${member.role === 'admin' ? 'bg-orange-100 text-brand-orange' : member.role === 'delivery' ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-600'}`}>
+                          ${member.role === 'admin' ? 'bg-brand-cream text-brand-primary' : member.role === 'delivery' ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-600'}`}>
                           {member.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-bold text-brand-dark text-sm">{member.name}</p>
                             <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full
-                              ${member.role === 'admin' ? 'bg-orange-100 text-brand-orange' : member.role === 'delivery' ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-600'}`}>
+                              ${member.role === 'admin' ? 'bg-brand-cream text-brand-primary' : member.role === 'delivery' ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-600'}`}>
                               {member.role === 'admin' ? '🛡 Admin' : member.role === 'delivery' ? '🛵 Delivery' : '👨‍🍳 Staff'}
                             </span>
                             {!member.is_active && (
@@ -1908,7 +1910,7 @@ export default function AdminPage() {
                           <p className="text-xs text-gray-400">
                             @{member.username}
                             {member.branches?.name && (
-                              <> · <span className="text-brand-orange">{member.branches.name.replace('UGs Kitchen — ', '')}</span></>
+                              <> · <span className="text-brand-primary">{member.branches.name.replace('CapitalView Pizza —', '')}</span></>
                             )}
                           </p>
                         </div>
@@ -1963,7 +1965,7 @@ export default function AdminPage() {
                       value={promoForm.title ?? ''}
                       onChange={e => setPromoForm(p => ({ ...p, title: e.target.value }))}
                       placeholder="e.g. 🎉 Launch Special!"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                     />
                   </div>
 
@@ -1973,7 +1975,7 @@ export default function AdminPage() {
                       value={promoForm.subtitle ?? ''}
                       onChange={e => setPromoForm(p => ({ ...p, subtitle: e.target.value }))}
                       placeholder="e.g. Order online and get free delivery this week!"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                     />
                   </div>
 
@@ -1983,7 +1985,7 @@ export default function AdminPage() {
                       value={promoForm.code ?? ''}
                       onChange={e => setPromoForm(p => ({ ...p, code: e.target.value.toUpperCase() }))}
                       placeholder="e.g. LAUNCH10"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold tracking-widest outline-none focus:border-brand-orange transition-colors uppercase"
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold tracking-widest outline-none focus:border-brand-primary transition-colors uppercase"
                     />
                   </div>
 
@@ -1993,7 +1995,7 @@ export default function AdminPage() {
                       type="datetime-local"
                       value={promoForm.ends_at ? promoForm.ends_at.slice(0, 16) : ''}
                       onChange={e => setPromoForm(p => ({ ...p, ends_at: e.target.value ? new Date(e.target.value).toISOString() : null }))}
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                     />
                     {promoForm.ends_at && new Date(promoForm.ends_at) < new Date() && (
                       <p className="text-red-400 text-xs font-semibold mt-1 pl-1">⚠️ This date is in the past — promo will be hidden.</p>
@@ -2057,7 +2059,7 @@ export default function AdminPage() {
                     <button
                       onClick={handlePromoSave}
                       disabled={promoSaving}
-                      className="flex-1 bg-brand-brown text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-60"
+                      className="flex-1 bg-brand-primary text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-60"
                     >
                       {promoSaving ? 'Saving…' : promoForm.id ? 'Save Changes' : 'Create Promo'}
                     </button>
@@ -2072,7 +2074,7 @@ export default function AdminPage() {
               ) : (
                 <button
                   onClick={() => setPromoForm({ title: '', subtitle: '', code: '', active: true })}
-                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-brand-orange/40 rounded-2xl py-4 text-brand-orange font-bold text-sm active:bg-brand-orange/5"
+                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-brand-orange/40 rounded-2xl py-4 text-brand-primary font-bold text-sm active:bg-brand-primary/5"
                 >
                   <Plus size={16} /> Create New Promo
                 </button>
@@ -2106,7 +2108,7 @@ export default function AdminPage() {
                           </div>
                           {promo.subtitle && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{promo.subtitle}</p>}
                           {promo.code && (
-                            <span className="inline-block mt-1.5 bg-brand-orange/10 text-brand-orange text-xs font-extrabold tracking-widest px-2 py-0.5 rounded-lg">
+                            <span className="inline-block mt-1.5 bg-brand-primary/10 text-brand-primary text-xs font-extrabold tracking-widest px-2 py-0.5 rounded-lg">
                               {promo.code}
                             </span>
                           )}
@@ -2158,15 +2160,15 @@ export default function AdminPage() {
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Branch Name *</label>
                     <input value={branchForm.name ?? ''} onChange={e => setBranchForm(p => ({ ...p, name: e.target.value }))}
-                      placeholder="e.g. UGs Kitchen — Accra Central"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                      placeholder="e.g. CapitalView Pizza —Accra Central"
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Slug <span className="normal-case font-normal text-gray-400">(auto-generated if blank)</span></label>
                     <input value={branchForm.slug ?? ''} onChange={e => setBranchForm(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s/g, '-') }))}
                       placeholder="e.g. accra-central"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                     <p className="text-[11px] text-gray-400 mt-1">Used in the URL: ugskitchen.com?branch=<b>{branchForm.slug || 'slug'}</b></p>
                   </div>
 
@@ -2174,7 +2176,7 @@ export default function AdminPage() {
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Address <span className="normal-case font-normal text-gray-400">(optional)</span></label>
                     <input value={branchForm.address ?? ''} onChange={e => setBranchForm(p => ({ ...p, address: e.target.value }))}
                       placeholder="e.g. 12 High Street, Accra"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -2182,13 +2184,13 @@ export default function AdminPage() {
                       <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phone</label>
                       <input value={branchForm.phone ?? ''} onChange={e => setBranchForm(p => ({ ...p, phone: e.target.value }))}
                         placeholder="024 XXX XXXX"
-                        className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                        className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">WhatsApp</label>
                       <input value={branchForm.whatsapp ?? ''} onChange={e => setBranchForm(p => ({ ...p, whatsapp: e.target.value }))}
                         placeholder="024 XXX XXXX"
-                        className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                        className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                     </div>
                   </div>
 
@@ -2214,11 +2216,11 @@ export default function AdminPage() {
                           }
                         }}
                         placeholder="e.g. Pickup, East Legon, Tema…"
-                        className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                        className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                       />
                       <button
                         onClick={() => { if (newLocation.trim()) { setBranchForm(p => ({ ...p, delivery_locations: [...(p.delivery_locations ?? []), newLocation.trim()] })); setNewLocation('') }}}
-                        className="px-4 bg-brand-orange text-white font-extrabold rounded-xl text-sm"
+                        className="px-4 bg-brand-primary text-white font-extrabold rounded-xl text-sm"
                       >+ Add</button>
                     </div>
                     <p className="text-[11px] text-gray-400 mt-1">Type a location and press Enter or tap + Add. Customers see this dropdown when ordering.</p>
@@ -2244,7 +2246,7 @@ export default function AdminPage() {
                         value={newSmsPhone}
                         onChange={e => setNewSmsPhone(e.target.value)}
                         placeholder="024 XXX XXXX"
-                        className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                        className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                         onKeyDown={e => {
                           if (e.key === 'Enter' && newSmsPhone.trim()) {
                             setBranchForm(p => ({ ...p, sms_recipients: [...(p.sms_recipients ?? []), newSmsPhone.trim()] }))
@@ -2259,7 +2261,7 @@ export default function AdminPage() {
                             setNewSmsPhone('')
                           }
                         }}
-                        className="px-4 bg-brand-orange text-white font-extrabold rounded-xl text-sm"
+                        className="px-4 bg-brand-primary text-white font-extrabold rounded-xl text-sm"
                       >+ Add</button>
                     </div>
                     <p className="text-[11px] text-gray-400 mt-1">These numbers receive an SMS alert for every new order at this branch. CEO phone is set in Vercel env (OWNER_PHONES).</p>
@@ -2286,10 +2288,10 @@ export default function AdminPage() {
                             </label>
                             {!hours.closed && <>
                               <input type="time" value={hours.open} onChange={e => update('open', e.target.value)}
-                                className="border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold outline-none focus:border-brand-orange" />
+                                className="border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold outline-none focus:border-brand-primary" />
                               <span className="text-xs text-gray-400">–</span>
                               <input type="time" value={hours.close} onChange={e => update('close', e.target.value)}
-                                className="border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold outline-none focus:border-brand-orange" />
+                                className="border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold outline-none focus:border-brand-primary" />
                             </>}
                             {hours.closed && <span className="text-xs text-red-400 font-semibold">Closed</span>}
                           </div>
@@ -2302,7 +2304,7 @@ export default function AdminPage() {
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Sort Order <span className="normal-case font-normal text-gray-400">(lower = first)</span></label>
                     <input type="number" value={branchForm.sort_order ?? 0} onChange={e => setBranchForm(p => ({ ...p, sort_order: e.target.value }))}
-                      className="w-24 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors" />
+                      className="w-24 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                   </div>
 
                   <label className="flex items-center gap-3 cursor-pointer">
@@ -2317,7 +2319,7 @@ export default function AdminPage() {
 
                   <div className="flex gap-2 pt-1">
                     <button onClick={handleBranchSave} disabled={branchSaving}
-                      className="flex-1 bg-brand-brown text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-60">
+                      className="flex-1 bg-brand-primary text-white font-extrabold rounded-xl py-3 text-sm disabled:opacity-60">
                       {branchSaving ? 'Saving…' : branchForm.id ? 'Save Changes' : 'Create Branch'}
                     </button>
                     <button onClick={() => { setBranchForm(null); setBranchError(''); setNewLocation('') }}

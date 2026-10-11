@@ -36,7 +36,7 @@ function CopyButton({ text }) {
   return (
     <button
       onClick={copy}
-      className="ml-2 text-brand-orange hover:text-brand-brown transition-colors"
+      className="ml-2 text-brand-primary hover:text-brand-brown transition-colors"
       title="Copy"
     >
       {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -112,7 +112,7 @@ export default function PayStatus({ order, onDismiss }) {
               <CheckCircle2 size={36} className="text-green-500" strokeWidth={2} />
             </div>
           </div>
-          <h1 className="text-2xl font-extrabold text-brand-dark">Order Confirmed! 🎉</h1>
+          <h1 className="text-2xl font-extrabold text-brand-dark font-display">Order Confirmed! 🎉</h1>
           <p className="text-gray-500 text-sm mt-1">
             Payment received. We&apos;re cooking your food now.
           </p>
@@ -127,7 +127,7 @@ export default function PayStatus({ order, onDismiss }) {
                 <circle
                   cx="44" cy="44" r="38"
                   fill="none"
-                  stroke="#F38F1D"
+                  stroke="#C41C1C"
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={`${dash} ${circumference}`}
@@ -142,7 +142,7 @@ export default function PayStatus({ order, onDismiss }) {
               </div>
             </div>
             <div className="flex items-center gap-2 mt-3">
-              <UtensilsCrossed size={15} className="text-brand-orange" />
+              <UtensilsCrossed size={15} className="text-brand-primary" />
               <p className="text-sm font-bold text-brand-dark">
                 Est. wait: {knownWaitMin} min
               </p>
@@ -152,8 +152,8 @@ export default function PayStatus({ order, onDismiss }) {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center mb-5 bg-orange-50 rounded-2xl p-4">
-            <Clock size={28} className="text-brand-orange mb-2" />
+          <div className="flex flex-col items-center mb-5 bg-brand-cream rounded-2xl p-4">
+            <Clock size={28} className="text-brand-primary mb-2" />
             <p className="font-extrabold text-brand-dark text-center">Your order should be ready soon!</p>
             <p className="text-xs text-gray-500 text-center mt-1">
               We&apos;ll send you an SMS once it&apos;s confirmed ready.
@@ -163,8 +163,8 @@ export default function PayStatus({ order, onDismiss }) {
 
         {/* New account credentials */}
         {newAccount && (
-          <div className="mb-5 bg-brand-cream border-2 border-brand-orange/30 rounded-2xl p-4">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-orange mb-2">
+          <div className="mb-5 bg-brand-cream border-2 border-brand-primary/30 rounded-2xl p-4">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-brand-primary mb-2">
               🎉 Your account was created!
             </p>
             <p className="text-xs text-gray-500 mb-3">
@@ -189,7 +189,7 @@ export default function PayStatus({ order, onDismiss }) {
             <Link
               href="/profile"
               onClick={onDismiss}
-              className="mt-3 flex items-center justify-center gap-2 w-full bg-brand-orange text-white font-extrabold rounded-xl py-2.5 text-sm"
+              className="mt-3 flex items-center justify-center gap-2 w-full bg-brand-primary text-white font-extrabold rounded-xl py-2.5 text-sm"
             >
               <LogIn size={14} />
               Go to My Profile
@@ -230,7 +230,7 @@ export default function PayStatus({ order, onDismiss }) {
 
         <button
           onClick={onDismiss}
-          className="w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors"
+          className="w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-error transition-colors"
         >
           Order More Food
         </button>
@@ -243,7 +243,7 @@ function Row({ label, value, highlight }) {
   return (
     <div className="flex justify-between items-center">
       <span className="text-xs text-gray-500 font-medium">{label}</span>
-      <span className={`text-sm font-bold ${highlight ? 'text-brand-orange text-base' : 'text-brand-dark'}`}>
+      <span className={`text-sm font-bold ${highlight ? 'text-brand-primary text-base' : 'text-brand-dark'}`}>
         {value}
       </span>
     </div>

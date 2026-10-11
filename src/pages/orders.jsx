@@ -43,8 +43,8 @@ function PreparingCountdown({ order }) {
   if (remaining <= 0) {
     return (
       <div className="flex items-center gap-2 px-4 py-3">
-        <UtensilsCrossed size={14} className="text-brand-orange" />
-        <p className="text-xs font-bold text-brand-orange">Almost ready — hang tight!</p>
+        <UtensilsCrossed size={14} className="text-brand-primary" />
+        <p className="text-xs font-bold text-brand-primary">Almost ready — hang tight!</p>
       </div>
     )
   }
@@ -53,10 +53,10 @@ function PreparingCountdown({ order }) {
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="relative w-12 h-12 flex-shrink-0">
         <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
-          <circle cx="24" cy="24" r="20" fill="none" stroke="#F5EDE0" strokeWidth="4" />
+          <circle cx="24" cy="24" r="20" fill="none" stroke="#F2EBE3" strokeWidth="4" />
           <circle
             cx="24" cy="24" r="20"
-            fill="none" stroke="#F38F1D" strokeWidth="4" strokeLinecap="round"
+            fill="none" stroke="#C41C1C" strokeWidth="4" strokeLinecap="round"
             strokeDasharray={`${dash} ${circ}`}
             style={{ transition: 'stroke-dasharray 1s linear' }}
           />
@@ -87,14 +87,14 @@ function formatDate(ts) {
 }
 
 const STATUS_STYLES = {
-  pending:          { label: 'Pending',         bg: 'bg-gray-100',   text: 'text-gray-600',   icon: Clock },
-  awaiting_payment: { label: 'Awaiting Payment', bg: 'bg-yellow-100', text: 'text-yellow-700', icon: Clock },
-  paid:             { label: 'Paid',             bg: 'bg-blue-100',   text: 'text-blue-700',   icon: CheckCircle2 },
-  preparing:        { label: 'Preparing',        bg: 'bg-orange-100', text: 'text-orange-700', icon: Loader2 },
-  ready:            { label: 'Ready 🎉',         bg: 'bg-green-100',  text: 'text-green-700',  icon: CheckCircle2 },
-  delivered:        { label: 'Delivered',        bg: 'bg-green-100',  text: 'text-green-800',  icon: CheckCircle2 },
-  failed:           { label: 'Failed',           bg: 'bg-red-100',    text: 'text-red-600',    icon: XCircle },
-  cancelled:        { label: 'Cancelled',        bg: 'bg-red-100',    text: 'text-red-600',    icon: XCircle },
+  pending:          { label: 'Pending',         bg: 'bg-brand-muted',    text: 'text-brand-text-subtle', icon: Clock },
+  awaiting_payment: { label: 'Awaiting Payment', bg: 'bg-yellow-100',    text: 'text-yellow-700',        icon: Clock },
+  paid:             { label: 'Paid',             bg: 'bg-blue-50',       text: 'text-blue-700',          icon: CheckCircle2 },
+  preparing:        { label: 'Preparing',        bg: 'bg-brand-cream',   text: 'text-brand-primary',     icon: Loader2 },
+  ready:            { label: 'Ready 🎉',         bg: 'bg-green-100',     text: 'text-green-700',         icon: CheckCircle2 },
+  delivered:        { label: 'Delivered',        bg: 'bg-green-100',     text: 'text-green-800',         icon: CheckCircle2 },
+  failed:           { label: 'Failed',           bg: 'bg-red-100',       text: 'text-brand-error',       icon: XCircle },
+  cancelled:        { label: 'Cancelled',        bg: 'bg-red-100',       text: 'text-brand-error',       icon: XCircle },
 }
 
 const ACTIVE_STATUSES = ['paid', 'preparing']
@@ -189,8 +189,8 @@ export default function OrdersPage() {
 
   if (authLoading || (isLoggedIn && loading)) {
     return (
-      <div className="min-h-screen bg-brand-cream flex items-center justify-center">
-        <Loader2 size={36} className="animate-spin text-brand-orange" />
+      <div className="min-h-screen bg-brand-surface flex items-center justify-center">
+        <Loader2 size={36} className="animate-spin text-brand-primary" />
       </div>
     )
   }
@@ -200,12 +200,12 @@ export default function OrdersPage() {
   return (
     <>
       <Head>
-        <title>My Orders · UGs Kitchen</title>
+        <title>My Orders · CapitalView Pizza</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
 
-      <div className="min-h-screen bg-brand-cream">
-        <header className="sticky top-0 z-30 bg-brand-cream/95 backdrop-blur border-b border-brand-muted">
+      <div className="min-h-screen bg-brand-surface">
+        <header className="sticky top-0 z-30 bg-brand-surface/95 backdrop-blur border-b border-brand-border">
           <div className="max-w-lg mx-auto flex items-center gap-3 px-4 h-[60px]">
             <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-full bg-brand-muted">
               <ArrowLeft size={18} />
@@ -223,7 +223,7 @@ export default function OrdersPage() {
               <ShoppingBag size={48} className="mx-auto text-gray-300 mb-4" />
               <p className="font-bold text-gray-400 text-lg">No orders yet</p>
               <p className="text-sm text-gray-400 mt-1">Your order history will appear here.</p>
-              <Link href="/" className="inline-block mt-6 bg-brand-brown text-white font-extrabold rounded-2xl px-6 py-3 text-base">
+              <Link href="/" className="inline-block mt-6 bg-brand-primary text-white font-extrabold rounded-2xl px-6 py-3 text-base">
                 Order Now
               </Link>
             </div>
@@ -237,7 +237,7 @@ export default function OrdersPage() {
                 <div
                   key={order.id}
                   className={`bg-white rounded-2xl shadow-sm overflow-hidden border-2 transition-colors ${
-                    isActive ? 'border-brand-orange/40' : 'border-brand-muted'
+                    isActive ? 'border-brand-primary/40' : 'border-brand-border'
                   }`}
                 >
                   {/* Order header */}
@@ -260,7 +260,7 @@ export default function OrdersPage() {
                     {(order.items ?? []).map((item, i) => (
                       <div key={i} className="flex justify-between items-center text-sm">
                         <span className="text-gray-700 font-medium">{item.quantity}× {item.name}</span>
-                        <span className="text-brand-orange font-semibold">{formatGHS(item.price * item.quantity)}</span>
+                        <span className="text-brand-primary font-semibold">{formatGHS(item.price * item.quantity)}</span>
                       </div>
                     ))}
                   </div>
@@ -297,7 +297,7 @@ export default function OrdersPage() {
                       onClick={() => handleReorder(order)}
                       disabled={reordered === order.id}
                       className={`w-full flex items-center justify-center gap-2 rounded-2xl py-3 font-extrabold text-sm transition-colors
-                        ${reordered === order.id ? 'bg-green-100 text-green-700' : 'bg-brand-muted text-brand-dark active:bg-gray-200'}`}
+                        ${reordered === order.id ? 'bg-green-100 text-green-700' : 'border-2 border-brand-primary text-brand-primary active:bg-brand-muted'}`}
                     >
                       <RotateCcw size={15} />
                       {reordered === order.id ? 'Added to cart!' : 'Reorder'}

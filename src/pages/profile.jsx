@@ -25,7 +25,7 @@ function Avatar({ src, name, size = 80 }) {
   return (
     <div
       className="rounded-full flex items-center justify-center border-4 border-white shadow-md font-extrabold text-white text-2xl"
-      style={{ width: size, height: size, background: 'linear-gradient(135deg, #ff9900, #663300)' }}
+      style={{ width: size, height: size, background: 'linear-gradient(135deg, #C41C1C, #8B1212)' }}
     >
       {initials}
     </div>
@@ -133,8 +133,8 @@ export default function ProfilePage() {
 
   if (authLoading || (!isLoggedIn && !authLoading)) {
     return (
-      <div className="min-h-screen bg-brand-cream flex items-center justify-center">
-        <Loader2 size={36} className="animate-spin text-brand-orange" />
+      <div className="min-h-screen bg-brand-surface flex items-center justify-center">
+        <Loader2 size={36} className="animate-spin text-brand-primary" />
       </div>
     )
   }
@@ -142,13 +142,13 @@ export default function ProfilePage() {
   return (
     <>
       <Head>
-        <title>My Profile · UGs Kitchen</title>
+        <title>My Profile · CapitalView Pizza</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
 
-      <div className="min-h-screen bg-brand-cream">
+      <div className="min-h-screen bg-brand-surface">
         {/* Header */}
-        <header className="sticky top-0 z-30 bg-brand-cream/95 backdrop-blur border-b border-brand-muted">
+        <header className="sticky top-0 z-30 bg-brand-surface/95 backdrop-blur border-b border-brand-border">
           <div className="max-w-lg mx-auto flex items-center gap-3 px-4 h-[60px]">
             <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-full bg-brand-muted">
               <ArrowLeft size={18} />
@@ -166,7 +166,7 @@ export default function ProfilePage() {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-orange text-white flex items-center justify-center shadow-md border-2 border-white"
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-primary text-white flex items-center justify-center shadow-md border-2 border-white"
               >
                 {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
               </button>
@@ -187,7 +187,7 @@ export default function ProfilePage() {
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-white rounded-2xl border border-brand-muted p-4 flex flex-col items-center gap-1">
-              <ShoppingBag size={22} className="text-brand-orange" />
+              <ShoppingBag size={22} className="text-brand-primary" />
               <p className="text-2xl font-extrabold text-brand-dark">
                 {orderCount === null ? '—' : orderCount}
               </p>
@@ -197,7 +197,7 @@ export default function ProfilePage() {
               href="/orders"
               className="bg-white rounded-2xl border border-brand-muted p-4 flex flex-col items-center gap-1 active:bg-gray-50"
             >
-              <ShoppingBag size={22} className="text-brand-brown" />
+              <ShoppingBag size={22} className="text-brand-primary" />
               <p className="text-sm font-extrabold text-brand-dark mt-1">View History</p>
               <p className="text-xs text-gray-400 font-semibold">All orders</p>
             </Link>
@@ -217,7 +217,7 @@ export default function ProfilePage() {
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="Your name"
-                  className="w-full pl-9 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full pl-9 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function ProfilePage() {
                   value={contactPhone}
                   onChange={e => setContactPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="e.g. 0244 XXX XXX"
-                  className="w-full pl-9 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full pl-9 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
               </div>
               <p className="text-xs text-gray-400 mt-1">
@@ -264,7 +264,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-3 text-sm disabled:opacity-60 transition-opacity"
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-3 text-sm disabled:opacity-60 transition-opacity"
             >
               {saving ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -290,7 +290,7 @@ export default function ProfilePage() {
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full pl-9 pr-10 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+                  className="w-full pl-9 pr-10 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
                 />
                 <button
                   type="button"
@@ -306,7 +306,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={pwSaving}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-3 text-sm disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-3 text-sm disabled:opacity-60"
             >
               {pwSaving ? <Loader2 size={16} className="animate-spin" />
                 : pwSaved ? <><Check size={16} /> Password Updated!</>

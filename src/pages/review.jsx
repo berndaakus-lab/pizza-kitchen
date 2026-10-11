@@ -21,14 +21,14 @@ function StarInput({ value, onChange }) {
           >
             <Star
               size={44}
-              fill={(hovered || value) >= star ? '#F38F1D' : 'none'}
-              stroke={(hovered || value) >= star ? '#F38F1D' : '#D1D5DB'}
+              fill={(hovered || value) >= star ? '#F5C800' : 'none'}
+              stroke={(hovered || value) >= star ? '#F5C800' : '#D1D5DB'}
               strokeWidth={1.5}
             />
           </button>
         ))}
       </div>
-      <span className="text-sm font-bold text-brand-orange h-5">
+      <span className="text-sm font-bold text-brand-secondary h-5">
         {labels[hovered || value] || ''}
       </span>
     </div>
@@ -39,7 +39,7 @@ function StarInput({ value, onChange }) {
 
 function Screen({ icon, iconBg, title, body, action }) {
   return (
-    <div className="min-h-screen bg-brand-cream flex items-center justify-center px-6">
+    <div className="min-h-screen bg-brand-surface flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl p-8 w-full max-w-sm text-center shadow-xl animate-fade-in">
         <div className={`w-20 h-20 rounded-full ${iconBg} flex items-center justify-center mx-auto mb-5`}>
           {icon}
@@ -106,7 +106,7 @@ export default function ReviewPage() {
 
   if (state === 'loading') {
     return (
-      <div className="min-h-screen bg-brand-cream flex items-center justify-center">
+      <div className="min-h-screen bg-brand-surface flex items-center justify-center">
         <p className="text-gray-400 font-semibold text-sm animate-pulse">Verifying your review link…</p>
       </div>
     )
@@ -115,14 +115,14 @@ export default function ReviewPage() {
   if (state === 'done') {
     return (
       <>
-        <Head><title>Thank You · UGs Kitchen</title></Head>
+        <Head><title>Thank You · CapitalView Pizza</title></Head>
         <Screen
           iconBg="bg-green-100"
           icon={<CheckCircle2 size={44} className="text-green-500" />}
           title="Thank You! 🙏"
           body="Your review has been saved. We truly appreciate your feedback — it helps us serve you better!"
           action={
-            <Link href="/" className="block w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
+            <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
               Order Again 🍽️
             </Link>
           }
@@ -134,14 +134,14 @@ export default function ReviewPage() {
   if (state === 'used') {
     return (
       <>
-        <Head><title>Already Reviewed · UGs Kitchen</title></Head>
+        <Head><title>Already Reviewed · CapitalView Pizza</title></Head>
         <Screen
           iconBg="bg-yellow-100"
           icon={<CheckCircle2 size={44} className="text-yellow-500" />}
           title="Already Reviewed"
           body="You've already submitted a review for this order. Thank you for your feedback!"
           action={
-            <Link href="/" className="block w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
+            <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
               Order Again 🍽️
             </Link>
           }
@@ -153,15 +153,15 @@ export default function ReviewPage() {
   if (state === 'expired') {
     return (
       <>
-        <Head><title>Link Expired · UGs Kitchen</title></Head>
+        <Head><title>Link Expired · CapitalView Pizza</title></Head>
         <Screen
           iconBg="bg-gray-100"
           icon={<Clock size={44} className="text-gray-400" />}
           title="Review Link Expired"
           body="This review link has expired (valid for 24 hours after delivery). Review links are sent by SMS when your order is delivered."
           action={
-            <Link href="/" className="block w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
-              Go to UGs Kitchen
+            <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
+              Go to CapitalView Pizza
             </Link>
           }
         />
@@ -172,15 +172,15 @@ export default function ReviewPage() {
   if (state === 'invalid') {
     return (
       <>
-        <Head><title>Invalid Link · UGs Kitchen</title></Head>
+        <Head><title>Invalid Link · CapitalView Pizza</title></Head>
         <Screen
           iconBg="bg-red-100"
           icon={<XCircle size={44} className="text-red-400" />}
           title="Invalid Review Link"
           body="This review link is not valid. You'll receive a unique link by SMS after your order is delivered."
           action={
-            <Link href="/" className="block w-full bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
-              Go to UGs Kitchen
+            <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
+              Go to CapitalView Pizza
             </Link>
           }
         />
@@ -193,19 +193,19 @@ export default function ReviewPage() {
   return (
     <>
       <Head>
-        <title>Leave a Review · UGs Kitchen</title>
-        <meta name="description" content="How was your UGs Kitchen experience?" />
+        <title>Leave a Review · CapitalView Pizza</title>
+        <meta name="description" content="How was your CapitalView Pizza experience?" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
-      <div className="min-h-screen bg-brand-cream">
-        <header className="sticky top-0 z-10 bg-brand-cream/95 backdrop-blur border-b border-brand-muted">
+      <div className="min-h-screen bg-brand-surface">
+        <header className="sticky top-0 z-10 bg-brand-surface/95 backdrop-blur border-b border-brand-muted">
           <div className="max-w-lg mx-auto flex items-center gap-3 px-4 h-[60px]">
             <Link href="/" className="w-9 h-9 rounded-xl bg-brand-muted flex items-center justify-center">
               <ArrowLeft size={18} />
             </Link>
             <div>
-              <p className="font-extrabold text-brand-dark text-base leading-tight">UGs Kitchen</p>
+              <p className="font-extrabold text-brand-dark text-base leading-tight">CapitalView Pizza</p>
               <p className="text-[10px] text-gray-400">Share your experience</p>
             </div>
           </div>
@@ -213,7 +213,9 @@ export default function ReviewPage() {
 
         <div className="max-w-lg mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-16 h-16 object-contain mx-auto mb-4" />
+            <div className="w-16 h-16 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
+              <span className="text-white font-black text-2xl leading-none">CV</span>
+            </div>
             <h1 className="text-2xl font-extrabold text-brand-dark mb-1">How was your meal? 😋</h1>
             {name && <p className="text-gray-500 text-sm">Hi {name}! We'd love to hear from you.</p>}
           </div>
@@ -236,7 +238,7 @@ export default function ReviewPage() {
                 onChange={e => setComment(e.target.value)}
                 placeholder="Tell us about your experience…"
                 rows={4}
-                className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-orange transition-colors resize-none"
+                className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base font-semibold outline-none focus:border-brand-primary transition-colors resize-none"
               />
             </div>
 
@@ -247,7 +249,7 @@ export default function ReviewPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 bg-brand-brown text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors disabled:opacity-60"
             >
               <Send size={18} />
               {submitting ? 'Submitting…' : 'Submit Review'}

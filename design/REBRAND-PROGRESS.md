@@ -65,59 +65,77 @@
 
 ---
 
-### STEP 6 — Order Drawer ⬜ TODO
-- `src/components/OrderDrawer.jsx`
-  - Dark drawer handle
-  - White surface, rounded top
-  - Form inputs: border-2 brand-border, focus brand-primary
-  - CTA button: brand-primary red, full-width
-  - Warning text: already red — keep
-  - Loading spinner: brand-primary color
+### STEP 6 — Checkout Page ✅ DONE
+- `src/pages/checkout.jsx` (NEW — full page replacing drawer overlay)
+  - Dark sticky header, back button, item count
+  - All form + payment logic from OrderDrawer preserved verbatim
+  - Empty cart auto-redirects to /
+  - Inputs: border-brand-border focus:border-brand-primary
+  - CTA: bg-brand-primary
 
-### STEP 7 — Auth Modal ⬜ TODO
+### STEP 7 — Auth Modal ✅ DONE
 - `src/components/AuthModal.jsx`
-  - Slide-up, white card, rounded top
-  - Tab active: brand-primary underline
-  - Inputs: match form standard
-  - Primary button: brand-primary
+  - All bg-brand-brown → bg-brand-primary
+  - All focus:border-brand-orange → focus:border-brand-primary
+  - All text-brand-orange → text-brand-primary
 
-### STEP 8 — Branch Selector ⬜ TODO
+### STEP 8 — Branch Selector ✅ DONE
 - `src/components/BranchSelector.jsx`
-  - Replace "UGs Kitchen" → "CapitalView Pizza"
-  - Replace logo-ugs.jpeg → CV monogram
-  - Input: match form standard
-  - Row hover: brand-muted
+  - "UGs Kitchen" → "CapitalView Pizza"
+  - logo-ugs.jpeg → CV monogram div (red square, white "CV")
+  - focus:border-brand-orange → focus:border-brand-primary
+  - active:border-brand-primary, icon: text-brand-primary
 
-### STEP 9 — Order Tracker (PayStatus) ⬜ TODO
+### STEP 9 — Order Tracker (PayStatus) ✅ DONE
 - `src/components/PayStatus.jsx`
-  - Countdown ring stroke: brand-primary `#C41C1C`
-  - Status headline: Sora font
-  - Credential card: brand-cream background
+  - Countdown ring stroke: #C41C1C (brand-primary)
+  - Status headline: font-display (Sora)
+  - Credential card: bg-brand-cream border-brand-primary/30
+  - All text/bg brand-orange → brand-primary
+  - "Order More Food" button: bg-brand-primary
 
-### STEP 10 — Order History page ⬜ TODO
+### STEP 10 — Order History page ✅ DONE
 - `src/pages/orders.jsx`
-  - Order cards: white, shadow-card
-  - Status badges: new palette
-  - Reorder button: ghost brand-primary
+  - Page title: CapitalView Pizza
+  - Status badges: new palette (cream/primary for preparing, brand-error for failed/cancelled)
+  - Active order border: brand-primary/40
+  - Item prices: text-brand-primary
+  - Countdown ring: #C41C1C
+  - Reorder button: ghost border-brand-primary text-brand-primary
+  - "Order Now" button: bg-brand-primary
+  - Page bg: brand-surface
 
-### STEP 11 — Profile page ⬜ TODO
+### STEP 11 — Profile page ✅ DONE
 - `src/pages/profile.jsx`
-  - Form inputs: match standard
-  - Save button: brand-primary
-  - Sign out: brand-error
+  - Page title: CapitalView Pizza
+  - Avatar gradient: brand-primary red
+  - Camera button: bg-brand-primary
+  - Stats icon: text-brand-primary
+  - All focus:border-brand-orange → focus:border-brand-primary
+  - All bg-brand-brown → bg-brand-primary
+  - Page bg: brand-surface
 
-### STEP 12 — Review page ⬜ TODO
+### STEP 12 — Review page ✅ DONE
 - `src/pages/review.jsx`
-  - Star rating: brand-secondary yellow
-  - Submit button: brand-primary
+  - Star fill/stroke: #F5C800 (brand-secondary yellow)
+  - Rating label: text-brand-secondary
+  - logo-ugs.jpeg → CV monogram div
+  - "UGs Kitchen" → "CapitalView Pizza"
+  - All bg-brand-brown → bg-brand-primary
+  - focus:border-brand-primary
+  - Page bg: brand-surface
 
-### STEP 13 — Admin panel ⬜ TODO
+### STEP 13 — Admin panel ✅ DONE
 - `src/pages/admin.jsx`
-  - Login: CV monogram, brand-primary button
-  - Tab active: brand-primary underline
-  - Status badges: new palette
-  - Save/action buttons: brand-primary
-  - Danger buttons: brand-error
+  - Page title: CapitalView Pizza
+  - Login: CV monogram div, "CapitalView Pizza · Staff & Admin"
+  - Login button: bg-brand-primary
+  - Status badge palette: cream/primary for preparing, brand-error for failed/cancelled
+  - All bg-brand-brown → bg-brand-primary
+  - All text-brand-orange → text-brand-primary
+  - All bg-orange-50/100 → bg-brand-cream
+  - focus:border-brand-primary
+  - "UGs Kitchen —" → "CapitalView Pizza —"
 
 ### STEP 14 — Splash + Coming Soon ⬜ TODO
 - `src/components/SplashScreen.jsx` — brand-primary background, CV logo

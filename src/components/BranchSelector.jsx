@@ -29,9 +29,11 @@ export default function BranchSelector() {
               <X size={16} />
             </button>
           )}
-          <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-14 h-14 object-contain mx-auto mb-4" />
+          <div className="w-14 h-14 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
+            <span className="text-white font-black text-xl leading-none">CV</span>
+          </div>
           <h1 className="text-2xl font-extrabold text-brand-dark leading-tight">
-            {currentBranch ? 'Switch Branch' : 'Welcome to UGs Kitchen!'}
+            {currentBranch ? 'Switch Branch' : 'Welcome to CapitalView Pizza!'}
           </h1>
           <p className="text-gray-500 text-sm mt-1">
             Select your nearest branch to see the menu and place your order.
@@ -48,7 +50,7 @@ export default function BranchSelector() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search branch or area…"
-              className="w-full bg-white border-2 border-gray-200 rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold outline-none focus:border-brand-orange transition-colors"
+              className="w-full bg-white border-2 border-gray-200 rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors"
               autoFocus={branches.length > 3}
             />
             {query && (
@@ -67,7 +69,7 @@ export default function BranchSelector() {
           {filtered.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-gray-400 font-semibold text-sm">No branch found for &ldquo;{query}&rdquo;</p>
-              <button onClick={() => setQuery('')} className="text-brand-orange text-xs font-bold mt-2">
+              <button onClick={() => setQuery('')} className="text-brand-primary text-xs font-bold mt-2">
                 Clear search
               </button>
             </div>
@@ -76,10 +78,10 @@ export default function BranchSelector() {
               <button
                 key={branch.id}
                 onClick={() => selectBranch(branch)}
-                className="w-full flex items-center gap-4 bg-white rounded-2xl px-5 py-4 shadow-sm border-2 border-transparent active:border-brand-orange transition-all text-left"
+                className="w-full flex items-center gap-4 bg-white rounded-2xl px-5 py-4 shadow-sm border-2 border-transparent active:border-brand-primary transition-all text-left"
               >
-                <div className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-                  <MapPin size={20} className="text-brand-orange" />
+                <div className="w-11 h-11 rounded-xl bg-brand-muted flex items-center justify-center flex-shrink-0">
+                  <MapPin size={20} className="text-brand-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-extrabold text-brand-dark text-base leading-tight">
