@@ -213,6 +213,35 @@ function CategoryImageManager({ categories, onUpdate }) {
   const [imgErrors, setImgErrors] = useState({}) // { [id]: string }
   const [editing,   setEditing]   = useState(null) // cat being text-edited
   const [saving,    setSaving]    = useState(false)
+  const [deleting,  setDeleting]  = useState({}) // { [id]: bool }
+
+  async function handleDeleteCategory(cat) {
+    const itemCount = categories.filter(c => c.id === cat.id).length // placeholder — we count below via supabase
+    const confirmed = window.confirm(
+      `Delete "${cat.name}"?\n\nThis will also permanently delete ALL menu items in this category. This cannot be undone.`
+    )
+    if (!confirmed) return
+    setDeleting(p => ({ ...p, [cat.id]: true }))
+    try {
+      // Delete menu items first (FK: menu_items.category_id → categories.id on delete set null,
+      // so we explicitly delete them to avoid orphans appearing with no category)
+      const { error: itemsErr } = await supabase
+        .from('menu_items')
+        .delete()
+        .eq('category_id', cat.id)
+      if (itemsErr) throw itemsErr
+      const { error: catErr } = await supabase
+        .from('categories')
+        .delete()
+        .eq('id', cat.id)
+      if (catErr) throw catErr
+      onUpdate()
+    } catch (err) {
+      alert('Delete failed: ' + (err.message || err))
+    } finally {
+      setDeleting(p => ({ ...p, [cat.id]: false }))
+    }
+  }
 
   async function handleFileChange(cat, e) {
     const file = e.target.files?.[0]
@@ -307,12 +336,21 @@ function CategoryImageManager({ categories, onUpdate }) {
                         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => handleFileChange(cat, e)} />
                       </label>
                       {!isEditing && (
-                        <button
-                          onClick={() => setEditing({ id: cat.id, name: cat.name ?? '', description: cat.description ?? '' })}
-                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-dark hover:bg-brand-primary hover:text-white transition-colors"
-                        >
-                          ✏️ Edit text
-                        </button>
+                        <>
+                          <button
+                            onClick={() => setEditing({ id: cat.id, name: cat.name ?? '', description: cat.description ?? '' })}
+                            className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-muted text-brand-dark hover:bg-brand-primary hover:text-white transition-colors"
+                          >
+                            ✏️ Edit text
+                          </button>
+                          <button
+                            onClick={() => handleDeleteCategory(cat)}
+                            disabled={deleting[cat.id]}
+                            className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50"
+                          >
+                            {deleting[cat.id] ? 'Deleting…' : '🗑️ Delete'}
+                          </button>
+                        </>
                       )}
                     </div>
                     {imgErrors[cat.id] && (
@@ -1734,7 +1772,7 @@ export default function AdminPage() {
 
               {/* Category image manager */}
               {categories.length > 0 && (
-                <CategoryImageManager categories={categories} onUpdate={fetchCategories} />
+                <CategoryImageManager categories={categories} onUpdate={() => { fetchCategories(); fetchMenuItems() }} />
               )}
 
               {/* Count + pagination info */}
