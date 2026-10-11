@@ -324,183 +324,98 @@ insert into branches (id, name, slug, address, delivery_locations, sort_order) v
   );
 
 -- ── Categories ───────────────────────────────────────────────
+-- 3 categories: Pizza (hero), Fried Rice, Jollof Rice.
 -- Image URLs to be set from the admin panel after upload.
 insert into categories (id, branch_id, name, sort_order) values
-  -- CapitalView Hotel
-  ('a1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'Fried Rice',          1),
-  ('a1000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'Jollof Rice',         2),
-  ('a1000000-0000-0000-0000-000000000003', 'b1000000-0000-0000-0000-000000000001', 'Special Chicken',     3),
-  ('a1000000-0000-0000-0000-000000000004', 'b1000000-0000-0000-0000-000000000001', 'Special Beef',        4),
-  ('a1000000-0000-0000-0000-000000000005', 'b1000000-0000-0000-0000-000000000001', 'Special Egg',         5),
-  ('a1000000-0000-0000-0000-000000000006', 'b1000000-0000-0000-0000-000000000001', 'Assorted',            6),
-  ('a1000000-0000-0000-0000-000000000007', 'b1000000-0000-0000-0000-000000000001', 'Vegetable Noodles',   7),
-  ('a1000000-0000-0000-0000-000000000008', 'b1000000-0000-0000-0000-000000000001', 'Fries & Chips',       8),
-  ('a1000000-0000-0000-0000-000000000009', 'b1000000-0000-0000-0000-000000000001', 'Special Meat Fries',  9),
-  ('a1000000-0000-0000-0000-000000000010', 'b1000000-0000-0000-0000-000000000001', 'Banku',               10),
-  ('a1000000-0000-0000-0000-000000000011', 'b1000000-0000-0000-0000-000000000001', 'Add Ons',             11),
-  ('a1000000-0000-0000-0000-000000000012', 'b1000000-0000-0000-0000-000000000001', 'Natural Juice',       12),
-  ('a1000000-0000-0000-0000-000000000013', 'b1000000-0000-0000-0000-000000000001', 'Drinks',              13),
-  ('a1000000-0000-0000-0000-000000000014', 'b1000000-0000-0000-0000-000000000001', 'Student Pack',        14);
+  ('a1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'Pizza',       1),
+  ('a1000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'Fried Rice',  2),
+  ('a1000000-0000-0000-0000-000000000003', 'b1000000-0000-0000-0000-000000000001', 'Jollof Rice', 3);
 
--- ── Menu Items (Central Branch) ───────────────────────────────
--- Prices missing from images can be updated from the admin panel.
+-- ── Menu Items ────────────────────────────────────────────────
+-- Prices exactly from the Capital View Hotel food menu (S / M / L).
+-- Each pizza is listed as 3 separate rows (Small, Medium, Large).
+-- Extra Cheese and Extra Topping are listed as Add-Ons at the end.
+
+-- PIZZA
+insert into menu_items (branch_id, category_id, name, description, price, wait_time_minutes, is_available, is_popular, sort_order) values
+  -- Pepperoni Pizza — tomato base topped with pepperoni, sliced green pepper, tomato and cheese
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Pepperoni Pizza (Small)',  'Tomato base topped with pepperoni, sliced green pepper, tomato and cheese', 130.00, 25, true, false,  1),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Pepperoni Pizza (Medium)', 'Tomato base topped with pepperoni, sliced green pepper, tomato and cheese', 140.00, 30, true, false,  2),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Pepperoni Pizza (Large)',  'Tomato base topped with pepperoni, sliced green pepper, tomato and cheese', 150.00, 35, true, true,   3),
+
+  -- Sausage Pizza
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Sausage Pizza (Small)',    'Tomato base topped with dim sausage, green pepper, tomato and cheese',    130.00, 25, true, false,  4),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Sausage Pizza (Medium)',   'Tomato base topped with dim sausage, green pepper, tomato and cheese',    140.00, 30, true, false,  5),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Sausage Pizza (Large)',    'Tomato base topped with dim sausage, green pepper, tomato and cheese',    150.00, 35, true, false,  6),
+
+  -- Dragon Pizza Seasonal — with fish, prawns/shrimps, pepperoni, tomato and cheese
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Dragon Pizza (Small)',     'Seasonal special: tomato base with fish, prawns, shrimps, pepperoni, tomato and cheese', 170.00, 30, true, true,   7),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Dragon Pizza (Medium)',    'Seasonal special: tomato base with fish, prawns, shrimps, pepperoni, tomato and cheese', 180.00, 35, true, false,  8),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Dragon Pizza (Large)',     'Seasonal special: tomato base with fish, prawns, shrimps, pepperoni, tomato and cheese', 200.00, 40, true, false,  9),
+
+  -- Beef Pizza
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Beef Pizza (Small)',       'Tomato base topped with diced beef, green pepper, tomato and cheese',     135.00, 25, true, false, 10),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Beef Pizza (Medium)',      'Tomato base topped with diced beef, green pepper, tomato and cheese',     145.00, 30, true, false, 11),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Beef Pizza (Large)',       'Tomato base topped with diced beef, green pepper, tomato and cheese',     160.00, 35, true, false, 12),
+
+  -- Hawaii Pizza — ham, pineapple, onion, green pepper, tomato and cheese
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Hawaii Pizza (Small)',     'Tomato base topped with ham and pineapple, onion, green pepper, tomato and cheese', 130.00, 25, true, false, 13),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Hawaii Pizza (Medium)',    'Tomato base topped with ham and pineapple, onion, green pepper, tomato and cheese', 140.00, 30, true, false, 14),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Hawaii Pizza (Large)',     'Tomato base topped with ham and pineapple, onion, green pepper, tomato and cheese', 160.00, 35, true, false, 15),
+
+  -- Chicken Pizza
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Chicken Pizza (Small)',    'Tomato base topped with chicken, onion, green pepper, tomato and cheese', 130.00, 25, true, false, 16),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Chicken Pizza (Medium)',   'Tomato base topped with chicken, onion, green pepper, tomato and cheese', 140.00, 30, true, false, 17),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Chicken Pizza (Large)',    'Tomato base topped with chicken, onion, green pepper, tomato and cheese', 160.00, 35, true, false, 18),
+
+  -- Margherita Pizza — tomato base and cheese only
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Margherita Pizza (Small)',  'Classic tomato base and cheese only',                                   120.00, 20, true, false, 19),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Margherita Pizza (Medium)', 'Classic tomato base and cheese only',                                   130.00, 25, true, false, 20),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Margherita Pizza (Large)',  'Classic tomato base and cheese only',                                   140.00, 30, true, false, 21),
+
+  -- Tuna Pizza
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Tuna Pizza (Small)',       'Tomato base with tuna flakes, onion, green pepper, tomato and cheese',  120.00, 25, true, false, 22),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Tuna Pizza (Medium)',      'Tomato base with tuna flakes, onion, green pepper, tomato and cheese',  130.00, 30, true, false, 23),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Tuna Pizza (Large)',       'Tomato base with tuna flakes, onion, green pepper, tomato and cheese',  140.00, 35, true, false, 24),
+
+  -- Vegetable Pizza
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Vegetable Pizza (Small)',  'Tomato base with sliced green pepper, tomato, onion, carrot, mushroom and cheese', 120.00, 20, true, false, 25),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Vegetable Pizza (Medium)', 'Tomato base with sliced green pepper, tomato, onion, carrot, mushroom and cheese', 140.00, 25, true, false, 26),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Vegetable Pizza (Large)',  'Tomato base with sliced green pepper, tomato, onion, carrot, mushroom and cheese', 150.00, 30, true, false, 27),
+
+  -- Capital View Pizza (signature) — chicken, beef, mushrooms, sweet corn and cheese
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Capital View Pizza (Small)',  'Signature pizza: tomato base with flaked chicken, diced beef, mushrooms, sweet corn and cheese', 150.00, 30, true, true,  28),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Capital View Pizza (Medium)', 'Signature pizza: tomato base with flaked chicken, diced beef, mushrooms, sweet corn and cheese', 160.00, 35, true, true,  29),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Capital View Pizza (Large)',  'Signature pizza: tomato base with flaked chicken, diced beef, mushrooms, sweet corn and cheese', 175.00, 40, true, true,  30),
+
+  -- Extra Cheese / Extra Topping
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Extra Cheese',   'Add extra cheese to any pizza', 70.00, 0, true, false, 31),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Extra Topping',  'Add an extra topping of your choice', 70.00, 0, true, false, 32);
 
 -- FRIED RICE
+-- Prices to be confirmed and updated from the admin panel.
 insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Chicken (Regular)',  40.00, 20, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Chicken (Classic)',  50.00, 20, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Chicken (Boss)',     60.00, 20, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Chicken (Champion)', 70.00, 20, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Fish (Regular)',     40.00, 20, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Fish (Classic)',     50.00, 20, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Fish (Boss)',        60.00, 20, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Fried Fish (Champion)',    70.00, 20, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Tilapia (Classic)',        69.00, 20, true, 9),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Tilapia (Boss)',           84.00, 20, true, 10),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000001','Fried Rice with Tilapia (Champion)',       99.00, 20, true, 11);
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Chicken (Small)',   40.00, 20, true,  1),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Chicken (Medium)',  50.00, 20, true,  2),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Chicken (Large)',   60.00, 20, true,  3),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Fish (Small)',      40.00, 20, true,  4),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Fish (Medium)',     50.00, 20, true,  5),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Fried Fish (Large)',      60.00, 20, true,  6),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Tilapia (Small)',         69.00, 20, true,  7),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Tilapia (Medium)',        84.00, 20, true,  8),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Fried Rice with Tilapia (Large)',         99.00, 20, true,  9);
 
 -- JOLLOF RICE
 insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Chicken (Regular)',  40.00, 20, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Chicken (Classic)',  50.00, 20, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Chicken (Boss)',     60.00, 20, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Chicken (Champion)', 70.00, 20, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Fish (Regular)',     40.00, 20, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Fish (Classic)',     50.00, 20, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Fish (Boss)',        60.00, 20, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Fried Fish (Champion)',    70.00, 20, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Tilapia (Classic)',        69.00, 20, true, 9),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Tilapia (Boss)',           84.00, 20, true, 10),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002','Jollof Rice with Tilapia (Champion)',       99.00, 20, true, 11);
-
--- SPECIAL CHICKEN
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Fried Rice (Classic)',   64.00, 25, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Fried Rice (Boss)',      79.00, 25, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Fried Rice (Champion)',  99.00, 25, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Jollof Rice (Classic)',  64.00, 25, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Jollof Rice (Boss)',     79.00, 25, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Jollof Rice (Champion)', 99.00, 25, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Noodles (Classic)',      64.00, 20, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Noodles (Boss)',         79.00, 20, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Special Chicken Noodles (Champion)',     99.00, 20, true, 9);
-
--- SPECIAL BEEF
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Fried Rice (Classic)',    69.00, 25, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Fried Rice (Boss)',       89.00, 25, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Fried Rice (Champion)',  109.00, 25, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Jollof Rice (Classic)',   69.00, 25, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Jollof Rice (Boss)',      89.00, 25, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Jollof Rice (Champion)', 109.00, 25, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Noodles (Classic)',       69.00, 20, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Noodles (Boss)',          89.00, 20, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004','Special Beef Noodles (Champion)',     109.00, 20, true, 9);
-
--- SPECIAL EGG
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Fried Rice (Classic)',   49.00, 20, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Fried Rice (Boss)',      59.00, 20, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Fried Rice (Champion)',  69.00, 20, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Jollof Rice (Classic)',  49.00, 20, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Jollof Rice (Boss)',     59.00, 20, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Jollof Rice (Champion)', 69.00, 20, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Noodles (Classic)',      49.00, 15, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Noodles (Boss)',         59.00, 15, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000005','Special Egg Noodles (Champion)',     69.00, 15, true, 9);
-
--- ASSORTED
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Fried Rice (Classic)',    74.00, 25, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Fried Rice (Boss)',       94.00, 25, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Fried Rice (Champion)',  129.00, 25, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Jollof Rice (Classic)',   74.00, 25, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Jollof Rice (Boss)',      94.00, 25, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Jollof Rice (Champion)', 129.00, 25, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Noodles (Classic)',       74.00, 20, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Noodles (Boss)',          94.00, 20, true, 8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000006','Assorted Noodles (Champion)',     129.00, 20, true, 9);
-
--- VEGETABLE NOODLES
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','Vegetable Noodles with Fried Egg (Classic)',  39.00, 15, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','Vegetable Noodles with Fried Egg (Boss)',     49.00, 15, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','Vegetable Noodles with Fried Egg (Champion)', 59.00, 15, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','MAS Spaghetti with Fried Egg (Classic)',      34.00, 15, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','MAS Spaghetti with Fried Egg (Boss)',         44.00, 15, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000007','MAS Spaghetti with Fried Egg (Champion)',     54.00, 15, true, 6);
-
--- FRIES & CHIPS
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Chicken Wings (Classic)',     49.00, 15, true,  1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Chicken Wings (Boss)',        64.00, 15, true,  2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Chicken Wings (Champion)',    79.00, 15, true,  3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Fish (Classic)',              49.00, 15, true,  4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Fish (Boss)',                 64.00, 15, true,  5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Fish (Champion)',             79.00, 15, true,  6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Tilapia (Classic)',           69.00, 15, true,  7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Tilapia (Boss)',              74.00, 15, true,  8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Yam Chips with Tilapia (Champion)',          99.00, 15, true,  9),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Chicken Wings (Classic)',  49.00, 12, true, 10),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Chicken Wings (Boss)',     64.00, 12, true, 11),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Chicken Wings (Champion)', 79.00, 12, true, 12),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Fish (Classic)',           49.00, 12, true, 13),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Fish (Boss)',              64.00, 12, true, 14),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Fish (Champion)',          79.00, 12, true, 15),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Tilapia (Classic)',        69.00, 12, true, 16),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Tilapia (Boss)',           74.00, 12, true, 17),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000008','Potato Chips with Tilapia (Champion)',       99.00, 12, true, 18);
-
--- SPECIAL MEAT FRIES
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000009','Special Meat Fries (Classic)',    79.00, 15, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000009','Special Meat Fries (Boss)',       99.00, 15, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000009','Special Meat Fries (Champion)',  124.00, 15, true, 3);
-
--- BANKU
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Grilled Tilapia (Classic)',   59.00, 25, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Grilled Tilapia (Boss)',      74.00, 25, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Grilled Tilapia (Champion)',  94.00, 25, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Fried Tilapia (Classic)',     59.00, 25, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Fried Tilapia (Boss)',        74.00, 25, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Banku with Fried Tilapia (Champion)',    94.00, 25, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000010','Extra Banku (1pc)',                       5.00,  5, true, 7);
-
--- ADD ONS
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Grilled Chicken Mini (1pc)',               25.00,  5, true,  1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Grilled Chicken Max (3pcs)',               70.00,  5, true,  2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Fried Chicken Mini (1pc)',                 20.00,  5, true,  3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Fried Chicken Max (3pcs)',                 55.00,  5, true,  4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Gizzard Stick',                            10.00,  5, true,  5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Chicken Stick',                            15.00,  5, true,  6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Beef Stick',                               25.00,  5, true,  7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Mix Meat Stick (Chicken, Beef & Gizzard)', 40.00,  5, true,  8),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Fried Plantain',                            5.00,  5, true,  9),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Chicken Wings (1pc)',                      20.00,  5, true, 10),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Grilled Tilapia Mini',                     60.00, 15, true, 11),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000011','Grilled Tilapia Max',                      80.00, 15, true, 12);
-
--- NATURAL JUICE
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000012','Mango Juice (Mini)',     15.00, 5, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000012','Mango Juice (Max)',      25.00, 5, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000012','Pineapple Juice (Mini)', 15.00, 5, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000012','Pineapple Juice (Max)',  25.00, 5, true, 4);
-
--- DRINKS (add items via admin panel once you know your drinks list)
-
--- STUDENT PACK (last per client)
-insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, is_available, sort_order) values
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Fried Rice + Fried Chicken (Mini)',  30.00, 15, true, 1),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Fried Rice + Fried Chicken (Max)',   35.00, 15, true, 2),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Jollof Rice + Fried Chicken (Mini)', 30.00, 15, true, 3),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Jollof Rice + Fried Chicken (Max)',  35.00, 15, true, 4),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Veg Noodles + Fried Egg (Mini)',     30.00, 15, true, 5),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Veg Noodles + Fried Egg (Max)',      35.00, 15, true, 6),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Spaghetti + Fried Egg (Mini)',       25.00, 15, true, 7),
-  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000014','Student Pack: Spaghetti + Fried Egg (Max)',        30.00, 15, true, 8);
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Chicken (Small)',   40.00, 20, true,  1),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Chicken (Medium)',  50.00, 20, true,  2),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Chicken (Large)',   60.00, 20, true,  3),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Fish (Small)',      40.00, 20, true,  4),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Fish (Medium)',     50.00, 20, true,  5),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Fried Fish (Large)',      60.00, 20, true,  6),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Small)',         69.00, 20, true,  7),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Medium)',        84.00, 20, true,  8),
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Large)',         99.00, 20, true,  9);
 
 -- ── Menu Items (second branch) ───────────────────────────────
 -- When you open a second location, duplicate the section above and replace
