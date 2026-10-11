@@ -114,9 +114,7 @@ export default function Home() {
           <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-[60px]">
             {/* Logo + name */}
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-black text-base leading-none">CV</span>
-              </div>
+              <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-9 h-9 object-contain flex-shrink-0" />
               <div>
                 <p className="font-extrabold text-white text-[15px] leading-tight">CapitalView Pizza</p>
                 {currentBranch && (

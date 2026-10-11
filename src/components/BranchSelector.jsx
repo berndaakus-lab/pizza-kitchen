@@ -29,9 +29,7 @@ export default function BranchSelector() {
               <X size={16} />
             </button>
           )}
-          <div className="w-14 h-14 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-black text-xl leading-none">CV</span>
-          </div>
+          <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-14 h-14 object-contain mx-auto mb-4" />
           <h1 className="text-2xl font-extrabold text-brand-dark leading-tight">
             {currentBranch ? 'Switch Branch' : 'Welcome to CapitalView Pizza!'}
           </h1>

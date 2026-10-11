@@ -213,9 +213,7 @@ export default function ReviewPage() {
 
         <div className="max-w-lg mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
-              <span className="text-white font-black text-2xl leading-none">CV</span>
-            </div>
+            <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-16 h-16 object-contain mx-auto mb-4" />
             <h1 className="text-2xl font-extrabold text-brand-dark mb-1">How was your meal? 😋</h1>
             {name && <p className="text-gray-500 text-sm">Hi {name}! We'd love to hear from you.</p>}
           </div>

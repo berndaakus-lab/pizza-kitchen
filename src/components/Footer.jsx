@@ -22,9 +22,7 @@ export default function Footer() {
 
         {/* Logo + tagline */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <div className="w-12 h-12 rounded-xl bg-brand-primary flex items-center justify-center mb-1">
-            <span className="text-white font-black text-xl leading-none">CV</span>
-          </div>
+          <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-12 h-12 object-contain mb-1" />
           <p className="font-extrabold text-lg leading-tight">CapitalView Pizza</p>
           <p className="text-xs text-gray-400">Good food. Great company. Delivered.</p>
         </div>
