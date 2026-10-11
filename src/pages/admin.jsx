@@ -545,9 +545,43 @@ function Row({ label, value, bold }) {
 // ── Menu Item Form Modal ──────────────────────────────────────
 function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) {
   const isNew = !item.id
-  const [form, setForm] = useState(item)
+  const [form,        setForm]        = useState(item)
+  const [imgUploading, setImgUploading] = useState(false)
+  const [imgError,    setImgError]    = useState('')
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
+
+  async function handleImageUpload(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImgError('')
+
+    // For new items without an id, show a local preview only — the URL
+    // will be uploaded after save when we have a real id.
+    if (isNew) {
+      const localUrl = URL.createObjectURL(file)
+      set('image', localUrl)
+      set('_pendingImageFile', file)
+      e.target.value = ''
+      return
+    }
+
+    setImgUploading(true)
+    try {
+      const fd = new FormData()
+      fd.append('menuItemId', item.id)
+      fd.append('file', file)
+      const res  = await fetch('/api/admin/upload-menu-image', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Upload failed.')
+      set('image', data.imageUrl)
+    } catch (err) {
+      setImgError(err.message)
+    } finally {
+      setImgUploading(false)
+      e.target.value = ''
+    }
+  }
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -665,15 +699,36 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
             </div>
           </div>
 
-          {/* Image URL */}
+          {/* Image upload */}
           <div>
-            <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Image URL</label>
-            <input
-              value={form.image ?? ''}
-              onChange={e => set('image', e.target.value)}
-              placeholder="https://…"
-              className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary"
-            />
+            <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Photo</label>
+            <div className="flex items-center gap-3">
+              {/* Thumbnail */}
+              <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-brand-cream border border-brand-muted flex items-center justify-center">
+                {form.image
+                  ? <img src={form.image} alt="preview" className="w-full h-full object-cover" />
+                  : <span className="text-2xl">🍕</span>
+                }
+              </div>
+              <div className="flex-1 space-y-1.5">
+                <label className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer transition-colors
+                  ${imgUploading ? 'opacity-50 pointer-events-none bg-brand-muted text-brand-dark' : 'bg-brand-muted text-brand-dark hover:bg-brand-primary hover:text-white'}`}>
+                  {imgUploading ? '⏳ Uploading…' : form.image ? '📷 Change photo' : '📷 Upload photo'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={imgUploading}
+                    onChange={handleImageUpload}
+                  />
+                </label>
+                {isNew && form.image && (
+                  <p className="text-[10px] text-gray-400">Preview only — photo will upload after saving.</p>
+                )}
+                {imgError && <p className="text-[11px] text-red-500">{imgError}</p>}
+                <p className="text-[10px] text-gray-400">JPG, PNG or WebP · max 5 MB</p>
+              </div>
+            </div>
           </div>
 
           {/* Toggles */}
@@ -1163,7 +1218,7 @@ export default function AdminPage() {
       name:              formData.name.trim(),
       description:       formData.description?.trim() || null,
       price:             parseFloat(formData.price),
-      image:             formData.image?.trim() || null,
+      image:             formData._pendingImageFile ? null : (formData.image?.trim() || null),
       is_available:      formData.is_available,
       is_popular:        formData.is_popular,
       sort_order:        parseInt(formData.sort_order) || 0,
@@ -1174,7 +1229,14 @@ export default function AdminPage() {
     if (formData.id) {
       await supabase.from('menu_items').update(payload).eq('id', formData.id)
     } else {
-      await supabase.from('menu_items').insert(payload)
+      const { data: inserted } = await supabase.from('menu_items').insert(payload).select('id').single()
+      // Upload the pending image file now that we have a real id
+      if (inserted?.id && formData._pendingImageFile) {
+        const fd = new FormData()
+        fd.append('menuItemId', inserted.id)
+        fd.append('file', formData._pendingImageFile)
+        await fetch('/api/admin/upload-menu-image', { method: 'POST', body: fd })
+      }
     }
     setFormSaving(false)
     setMenuForm(null)
