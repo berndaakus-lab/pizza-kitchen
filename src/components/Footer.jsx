@@ -22,9 +22,11 @@ export default function Footer() {
 
         {/* Logo + tagline */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-12 h-12 object-contain mb-1" />
-          <p className="font-extrabold text-lg leading-tight">UGs Kitchen</p>
-          <p className="text-xs text-gray-400">Homemade Ghanaian Food, Fast Delivered</p>
+          <div className="w-12 h-12 rounded-xl bg-brand-primary flex items-center justify-center mb-1">
+            <span className="text-white font-black text-xl leading-none">CV</span>
+          </div>
+          <p className="font-extrabold text-lg leading-tight">CapitalView Pizza</p>
+          <p className="text-xs text-gray-400">Good food. Great company. Delivered.</p>
         </div>
 
         {/* Social icons */}
@@ -35,7 +37,7 @@ export default function Footer() {
                 href={`https://instagram.com/${instagram}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-orange transition-colors"
+                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-primary transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram size={18} />
@@ -46,7 +48,7 @@ export default function Footer() {
                 href={`https://facebook.com/${facebook}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-orange transition-colors"
+                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-primary transition-colors"
                 aria-label="Facebook"
               >
                 <Facebook size={18} />
@@ -57,7 +59,7 @@ export default function Footer() {
                 href={`https://tiktok.com/@${tiktok}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-orange transition-colors"
+                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-primary transition-colors"
                 aria-label="TikTok"
               >
                 <TikTokIcon size={18} />
@@ -72,12 +74,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="flex flex-col items-center gap-1 text-center">
           <p className="text-xs text-gray-400">
-            &copy; {year} UGs Kitchen. All rights reserved.
-          </p>
-          <p className="text-xs text-gray-600">
-            Powered by{' '}
-            <span className="text-brand-orange font-semibold">UGs Kitchen</span>
-            {' '}· Built with ❤️ by BTS in Ghana
+            &copy; {year} CapitalView Pizza. All rights reserved.
           </p>
           <Link
             href="/admin"

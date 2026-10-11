@@ -10,9 +10,9 @@ function formatGHS(amount) {
 // ── Image placeholder for menu items ────────────────────────────
 function ItemImagePlaceholder({ name }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-brand-muted to-orange-100 gap-1">
-      <UtensilsCrossed size={28} className="text-brand-orange opacity-50" />
-      <span className="text-[10px] text-brand-orange/60 font-semibold text-center px-2 leading-tight">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-brand-muted to-brand-cream gap-1">
+      <UtensilsCrossed size={28} className="text-brand-primary opacity-40" />
+      <span className="text-[10px] text-brand-primary/50 font-semibold text-center px-2 leading-tight">
         {name}
       </span>
     </div>
@@ -27,34 +27,28 @@ function CategoryCard({ cat, itemCount, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="bg-white rounded-2xl overflow-hidden shadow-sm border border-brand-muted flex flex-col active:scale-95 transition-transform text-left"
+      className="relative rounded-[20px] overflow-hidden aspect-[4/3] bg-brand-muted active:scale-[0.97] transition-transform text-left shadow-card"
     >
-      {/* Image area */}
-      <div className="relative w-full aspect-[4/3] bg-brand-muted">
-        {hasImage ? (
-          <Image
-            src={cat.image}
-            alt={cat.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 640px) 50vw, 33vw"
-            onError={() => setImgError(true)}
-          />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-brand-orange/10 to-brand-brown/20 gap-2">
-            <UtensilsCrossed size={32} className="text-brand-orange opacity-40" />
-          </div>
-        )}
-        {/* Item count badge */}
-        <span className="absolute top-2 right-2 bg-brand-dark/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-          {itemCount} item{itemCount !== 1 ? 's' : ''}
-        </span>
-      </div>
-
-      {/* Name + arrow */}
-      <div className="px-3 py-2.5 flex items-center justify-between gap-2 flex-1">
-        <p className="font-bold text-brand-dark text-sm leading-tight">{cat.name}</p>
-        <ChevronRight size={14} className="text-brand-orange flex-shrink-0" />
+      {hasImage ? (
+        <Image
+          src={cat.image}
+          alt={cat.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 50vw, 33vw"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-primary/10 to-brand-secondary/20">
+          <UtensilsCrossed size={32} className="text-brand-primary opacity-30" />
+        </div>
+      )}
+      {/* Bottom gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+      {/* Text */}
+      <div className="absolute bottom-0 left-0 right-0 px-3 pb-3">
+        <p className="font-bold text-white text-sm leading-tight drop-shadow">{cat.name}</p>
+        <p className="text-white/70 text-[11px] font-medium">{itemCount} item{itemCount !== 1 ? 's' : ''}</p>
       </div>
     </button>
   )
@@ -71,7 +65,7 @@ function MenuCard({ item, disabled }) {
   const unavailable = !item.is_available || disabled
 
   return (
-    <div className={`bg-white rounded-2xl overflow-hidden shadow-sm border border-brand-muted flex flex-col transition-transform ${unavailable ? 'opacity-70' : 'active:scale-95'}`}>
+    <div className={`bg-white rounded-[20px] overflow-hidden shadow-card flex flex-col transition-transform ${unavailable ? 'opacity-70' : 'active:scale-[0.97]'}`}>
       <div className="relative w-full aspect-[4/3] bg-brand-muted">
         {hasImage ? (
           <Image
@@ -86,11 +80,11 @@ function MenuCard({ item, disabled }) {
           <ItemImagePlaceholder name={item.name} />
         )}
         {unavailable ? (
-          <span className="absolute top-2 left-2 bg-gray-800/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
+          <span className="absolute top-2 left-2 bg-brand-dark/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
             Out of Stock
           </span>
         ) : item.is_popular && (
-          <span className="absolute top-2 left-2 bg-brand-orange text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
+          <span className="absolute top-2 left-2 bg-brand-secondary text-brand-dark text-[10px] font-black px-2.5 py-1 rounded-full">
             Popular
           </span>
         )}
@@ -99,34 +93,33 @@ function MenuCard({ item, disabled }) {
       <div className="p-3 flex flex-col gap-1 flex-1">
         <h3 className="font-bold text-brand-dark text-sm leading-tight">{item.name}</h3>
         {item.description && (
-          <p className="text-xs text-gray-500 leading-snug">{item.description}</p>
+          <p className="text-xs text-brand-text-subtle leading-snug line-clamp-2">{item.description}</p>
         )}
         {item.wait_time_minutes && (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-400 mt-0.5">
-            <Clock size={10} />
-            ~{item.wait_time_minutes} min
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand-text-subtle mt-0.5">
+            <Clock size={10} />~{item.wait_time_minutes} min
           </span>
         )}
-        <p className={`font-extrabold text-base mt-auto pt-1 ${unavailable ? 'text-gray-400' : 'text-brand-orange'}`}>
+        <p className={`font-extrabold text-base mt-auto pt-1 ${unavailable ? 'text-brand-text-subtle' : 'text-brand-primary'}`}>
           {formatGHS(item.price)}
         </p>
       </div>
 
       <div className="px-3 pb-3">
         {unavailable ? (
-          <div className="w-full flex items-center justify-center bg-gray-100 text-gray-400 font-bold rounded-xl py-2.5 text-xs">
-            Not Available
+          <div className="w-full flex items-center justify-center bg-brand-muted text-brand-text-subtle font-bold rounded-[12px] py-2.5 text-xs">
+            Unavailable
           </div>
         ) : qty === 0 ? (
           <button
             onClick={() => addItem(item)}
-            className="w-full flex items-center justify-center gap-1 bg-brand-brown text-white font-bold rounded-xl py-2.5 text-sm active:bg-brand-dark transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 bg-brand-primary text-white font-bold rounded-[12px] py-2.5 text-sm shadow-button active:opacity-90 transition-opacity"
           >
             <Plus size={16} strokeWidth={3} />
             Add
           </button>
         ) : (
-          <div className="flex items-center justify-between bg-brand-muted rounded-xl px-2 py-1">
+          <div className="flex items-center justify-between bg-brand-muted rounded-[12px] px-2 py-1.5">
             <button
               onClick={() => decrement(item.id)}
               className="w-8 h-8 flex items-center justify-center rounded-lg bg-white shadow-sm active:bg-gray-100"
@@ -136,7 +129,7 @@ function MenuCard({ item, disabled }) {
             <span className="font-extrabold text-brand-dark text-base w-6 text-center">{qty}</span>
             <button
               onClick={() => addItem(item)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-brand-brown text-white shadow-sm active:bg-brand-dark"
+              className="w-8 h-8 flex items-center justify-center rounded-lg bg-brand-primary text-white shadow-sm active:opacity-90"
             >
               <Plus size={14} strokeWidth={3} />
             </button>
@@ -147,23 +140,26 @@ function MenuCard({ item, disabled }) {
   )
 }
 
-// ── Cart floating button (shared between both views) ─────────────
+// ── Cart floating bar ────────────────────────────────────────────
 function CartBar({ totalItems, totalAmount, openDrawer }) {
   if (totalItems === 0) return null
   return (
-    <div className="fixed bottom-0 left-0 right-0 p-4 bg-transparent pointer-events-none z-40">
+    <div className="fixed bottom-0 left-0 right-0 px-4 pb-4 pt-2 bg-transparent pointer-events-none z-40">
       <button
         onClick={openDrawer}
-        className="pointer-events-auto w-full max-w-lg mx-auto flex items-center justify-between bg-brand-dark text-white font-bold rounded-2xl px-5 py-4 shadow-drawer active:bg-gray-900 transition-colors"
+        className="pointer-events-auto w-full max-w-lg mx-auto flex items-center justify-between bg-brand-dark text-white font-bold rounded-[20px] px-5 py-4 shadow-drawer active:opacity-95 transition-opacity"
       >
-        <span className="bg-brand-orange rounded-lg px-2.5 py-0.5 text-sm font-extrabold">
+        <span className="bg-brand-primary rounded-lg px-2.5 py-0.5 text-sm font-black text-white">
           {totalItems}
         </span>
-        <span className="text-base">View Order</span>
-        <span className="text-brand-orange font-extrabold">
-          {`GH₵ ${totalAmount.toFixed(2)}`}
+        <span className="text-base font-bold">View Order</span>
+        <span className="text-brand-secondary font-extrabold">
+          GH₵ {totalAmount.toFixed(2)} →
         </span>
       </button>
+      <p className="text-center text-[10px] text-brand-text-subtle mt-1.5 pointer-events-none">
+        Delivery fee not included
+      </p>
     </div>
   )
 }
@@ -197,21 +193,27 @@ export default function MenuGrid({ menuItems, categories, loading, disabled }) {
     return (
       <div className="pb-32">
         {/* Category header + back */}
-        <div className="flex items-center gap-3 px-4 py-3 sticky top-[60px] bg-brand-cream z-10 border-b border-brand-muted">
+        <div className="flex items-center gap-3 px-4 py-3 sticky top-[60px] bg-brand-surface z-10 border-b border-brand-border">
           <button
             onClick={() => setSelectedCat(null)}
-            className="w-9 h-9 rounded-full bg-brand-muted flex items-center justify-center flex-shrink-0"
+            className="w-9 h-9 rounded-full bg-brand-muted flex items-center justify-center flex-shrink-0 active:bg-brand-border transition-colors"
           >
             <ArrowLeft size={16} />
           </button>
           <div>
-            <h2 className="font-extrabold text-brand-dark text-base leading-tight">{cat?.name}</h2>
-            <p className="text-[11px] text-gray-400">{items.length} item{items.length !== 1 ? 's' : ''}</p>
+            <h2 className="font-bold text-brand-dark text-base leading-tight">{cat?.name}</h2>
+            <p className="text-[11px] text-brand-text-subtle">{items.length} item{items.length !== 1 ? 's' : ''}</p>
           </div>
         </div>
 
+        {/* Section heading */}
+        <div className="px-4 pt-4 pb-2">
+          <h3 className="font-black text-brand-dark text-xl">Fresh from the oven.</h3>
+          <p className="text-sm text-brand-text-subtle mt-0.5">Made to order. Pick your favourites.</p>
+        </div>
+
         {/* Items grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-4 pt-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-4 pt-1">
           {items.map(item => (
             <MenuCard key={item.id} item={item} disabled={disabled} />
           ))}
@@ -225,9 +227,9 @@ export default function MenuGrid({ menuItems, categories, loading, disabled }) {
   // ── Category grid view (default) ─────────────────────────────
   return (
     <div className="pb-32">
-      <div className="px-4 pt-3 pb-2">
-        <h2 className="font-extrabold text-brand-dark text-base">What would you like?</h2>
-        <p className="text-xs text-gray-400 mt-0.5">Pick a category to see the full menu</p>
+      <div className="px-4 pt-5 pb-2">
+        <h2 className="font-black text-brand-dark text-xl">What would you like?</h2>
+        <p className="text-sm text-brand-text-subtle mt-0.5">Pick a category</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-4">

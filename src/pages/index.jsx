@@ -107,84 +107,78 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>{currentBranch ? `${currentBranch.name} · UGs Kitchen` : 'UGs Kitchen'}</title>
-        <meta name="description" content="Fresh Ghanaian food, delivered fast. Order in 3 taps." />
+        <title>{currentBranch ? `${currentBranch.name} · CapitalView Pizza` : 'CapitalView Pizza'}</title>
+        <meta name="description" content="Fresh pizza, fast delivered. Order in 3 taps." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#F38F1D" />
+        <meta name="theme-color" content="#C41C1C" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <div className="min-h-screen bg-brand-cream">
+      <div className="min-h-screen bg-brand-surface">
         {/* Top nav */}
-        <header className="sticky top-0 z-30 bg-brand-cream/95 backdrop-blur border-b border-brand-muted">
+        <header className="sticky top-0 z-30 bg-brand-dark">
           <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-[60px]">
-            <div className="flex items-center gap-2">
-              <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-9 h-9 object-contain rounded-xl flex-shrink-0" />
+            {/* Logo + name */}
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center flex-shrink-0">
+                <span className="text-white font-black text-base leading-none">CV</span>
+              </div>
               <div>
-                <p className="font-extrabold text-brand-dark text-base leading-tight">UGs Kitchen</p>
-                {/* Branch switcher */}
+                <p className="font-extrabold text-white text-[15px] leading-tight">CapitalView Pizza</p>
                 {currentBranch && (
                   <button
                     onClick={switchBranch}
-                    className="flex items-center gap-1 text-[11px] text-brand-orange font-semibold leading-tight"
+                    className="flex items-center gap-1 text-[11px] text-white/60 font-medium leading-tight"
                   >
-                    <MapPin size={10} />
+                    <MapPin size={9} />
                     {currentBranch.name}
-                    <ChevronDown size={10} />
+                    <ChevronDown size={9} />
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
+              {/* Cart icon */}
+              <button
+                onClick={openDrawer}
+                className="relative w-10 h-10 flex items-center justify-center rounded-full text-white/80 hover:text-white"
+              >
+                <ShoppingBag size={20} />
+                {totalItems > 0 && (
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-brand-primary rounded-full text-[10px] font-black text-white flex items-center justify-center">
+                    {totalItems}
+                  </span>
+                )}
+              </button>
+
+              {/* Account icon */}
               {isLoggedIn ? (
                 <div className="relative" ref={accMenuRef}>
-                  {/* Account trigger */}
                   <button
                     onClick={() => setShowAccMenu(v => !v)}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-brand-muted"
+                    className="w-10 h-10 flex items-center justify-center rounded-full text-white/80 hover:text-white"
                   >
                     {customer.avatar_url ? (
-                      <img
-                        src={customer.avatar_url}
-                        alt={customer.name}
-                        className="w-6 h-6 rounded-full object-cover"
-                      />
+                      <img src={customer.avatar_url} alt={customer.name} className="w-8 h-8 rounded-full object-cover" />
                     ) : (
-                      <UserCircle2 size={20} className="text-brand-dark" />
+                      <UserCircle2 size={22} />
                     )}
-                    <span className="text-xs font-bold text-brand-dark max-w-[60px] truncate hidden sm:block">
-                      {customer.name.split(' ')[0]}
-                    </span>
-                    <ChevronDown size={13} className="text-gray-400" />
                   </button>
-
-                  {/* Dropdown */}
                   {showAccMenu && (
-                    <div className="absolute right-0 top-[calc(100%+6px)] w-44 bg-white rounded-2xl shadow-lg border border-brand-muted overflow-hidden z-50">
-                      <Link
-                        href="/profile"
-                        onClick={() => setShowAccMenu(false)}
-                        className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-brand-dark hover:bg-brand-muted transition-colors"
-                      >
-                        <User size={15} className="text-brand-orange" />
-                        My Profile
+                    <div className="absolute right-0 top-[calc(100%+8px)] w-44 bg-white rounded-2xl shadow-elevated border border-brand-border overflow-hidden z-50">
+                      <Link href="/profile" onClick={() => setShowAccMenu(false)}
+                        className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-brand-dark hover:bg-brand-muted transition-colors">
+                        <User size={15} className="text-brand-primary" />My Profile
                       </Link>
-                      <Link
-                        href="/orders"
-                        onClick={() => setShowAccMenu(false)}
-                        className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-brand-dark hover:bg-brand-muted transition-colors border-t border-gray-100"
-                      >
-                        <History size={15} className="text-brand-orange" />
-                        My Orders
+                      <Link href="/orders" onClick={() => setShowAccMenu(false)}
+                        className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-brand-dark hover:bg-brand-muted transition-colors border-t border-brand-border">
+                        <History size={15} className="text-brand-primary" />My Orders
                       </Link>
-                      <button
-                        onClick={() => { signOut(); setShowAccMenu(false) }}
-                        className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors border-t border-gray-100"
-                      >
-                        <LogOut size={15} />
-                        Sign Out
+                      <button onClick={() => { signOut(); setShowAccMenu(false) }}
+                        className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-brand-error hover:bg-red-50 transition-colors border-t border-brand-border">
+                        <LogOut size={15} />Sign Out
                       </button>
                     </div>
                   )}
@@ -192,21 +186,9 @@ export default function Home() {
               ) : (
                 <button
                   onClick={() => setShowAuth(true)}
-                  className="flex items-center gap-1 text-brand-orange font-bold text-sm px-2.5 py-1.5 rounded-xl bg-brand-muted"
+                  className="w-10 h-10 flex items-center justify-center rounded-full text-white/80 hover:text-white"
                 >
-                  <User size={15} />
-                  Sign In
-                </button>
-              )}
-
-              {/* Cart */}
-              {totalItems > 0 && (
-                <button
-                  onClick={openDrawer}
-                  className="flex items-center gap-1.5 bg-brand-dark text-white px-3 py-2 rounded-xl font-bold text-sm"
-                >
-                  <ShoppingBag size={16} />
-                  <span>{totalItems}</span>
+                  <User size={20} />
                 </button>
               )}
             </div>
@@ -215,37 +197,55 @@ export default function Home() {
 
         {/* Hero banner */}
         <div className="max-w-lg mx-auto px-4 pt-4 pb-2">
-          <div className="bg-gradient-to-r from-brand-orange to-brand-brown rounded-2xl px-5 py-4 text-white">
-            <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-0.5">
-              {currentBranch?.name ?? 'Order Now'}
-            </p>
-            <h1 className="text-2xl font-extrabold leading-tight">
-              Freshly Cooked,<br />Fast Delivered
-            </h1>
-            <p className="text-sm opacity-90 mt-1">
-              {currentBranch?.address
-                ? `📍 ${currentBranch.address}`
-                : 'Pick your food, pay with MoMo, done in 3 taps.'}
-            </p>
+          <div className="relative overflow-hidden rounded-[20px] min-h-[140px]"
+            style={{ background: 'linear-gradient(135deg, #C41C1C 0%, #8B1212 100%)' }}>
+            {/* Decorative food photo tint overlay */}
+            <div className="absolute inset-0 opacity-20"
+              style={{ background: 'radial-gradient(ellipse at 80% 50%, #F5C800 0%, transparent 70%)' }} />
+            <div className="relative px-5 py-5 pr-36">
+              <p className="text-[10px] font-black uppercase tracking-[0.15em] text-white/70 mb-1">
+                {currentBranch?.name ?? 'Order Now'}
+              </p>
+              {branchOpen ? (
+                <span className="inline-flex items-center gap-1 bg-brand-green/20 text-brand-green border border-brand-green/30 text-[10px] font-bold px-2 py-0.5 rounded-full mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-green" />Open now
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 bg-white/10 text-white/70 text-[10px] font-bold px-2 py-0.5 rounded-full mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/50" />Closed now
+                </span>
+              )}
+              <h1 className="text-[26px] font-black leading-[1.1] text-white">
+                Fresh Pizza,<br />Fast Delivered
+              </h1>
+              {currentBranch?.address && (
+                <p className="text-[12px] text-white/70 mt-2 flex items-center gap-1">
+                  <MapPin size={11} />
+                  {currentBranch.address}
+                </p>
+              )}
+            </div>
+            {/* Right-side decorative circle */}
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-white/5 border border-white/10" />
+            <div className="absolute right-8 top-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/5" />
           </div>
         </div>
 
         <PromoBanner />
 
-        {/* Out-of-service banner */}
+        {/* Closed banner */}
         {!branchOpen && (
-          <div className="max-w-lg mx-auto px-4 py-3">
-            <div className="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 text-center">
-              <p className="text-2xl mb-1">🔒</p>
-              <p className="font-extrabold text-red-700 text-lg">We are currently closed</p>
+          <div className="max-w-lg mx-auto px-4 pt-3 pb-1">
+            <div className="bg-brand-primary rounded-[16px] px-5 py-4 text-white">
+              <p className="font-black text-lg leading-tight">We are currently closed 🔒</p>
               {openHoursToday(currentBranch?.business_hours) ? (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-white/90 mt-1 font-semibold">
                   Today&apos;s hours: {openHoursToday(currentBranch?.business_hours)}
                 </p>
               ) : (
-                <p className="text-sm text-red-500 mt-1">We are closed today. Check back tomorrow!</p>
+                <p className="text-sm text-white/90 mt-1 font-semibold">Closed today.</p>
               )}
-              <p className="text-xs text-gray-400 mt-2">Online ordering is disabled outside working hours.</p>
+              <p className="text-xs text-white/70 mt-1">Ordering will be available when the branch opens.</p>
             </div>
           </div>
         )}

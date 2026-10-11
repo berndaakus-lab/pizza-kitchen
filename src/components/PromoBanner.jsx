@@ -60,8 +60,8 @@ export default function PromoBanner() {
 
   return (
     <div className="max-w-lg mx-auto px-4 pt-4 pb-1">
-      <div className="relative overflow-hidden rounded-3xl shadow-lg"
-        style={{ background: 'linear-gradient(135deg, #F38F1D 0%, #c0622a 60%, #7B4A2B 100%)' }}
+      <div className="relative overflow-hidden rounded-[20px] shadow-elevated"
+        style={{ background: 'linear-gradient(135deg, #1A1A1A 0%, #2C1810 100%)' }}
       >
         {/* Promo image */}
         {promo.image && (
@@ -89,46 +89,46 @@ export default function PromoBanner() {
 
         <div className="relative px-5 py-4">
           {/* Top row: badge + dismiss */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="bg-white/25 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full tracking-wider uppercase">
-              🎉 Limited Offer
+          <div className="flex items-center justify-between mb-3">
+            <span className="bg-brand-secondary text-brand-dark text-[10px] font-black px-2.5 py-1 rounded-full tracking-wide uppercase">
+              Limited Offer
             </span>
             <button
               onClick={() => setVisible(false)}
-              className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white/80 text-xs font-bold active:bg-white/30"
+              className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white/70 text-xs font-bold active:bg-white/20"
             >
               ✕
             </button>
           </div>
 
           {/* Title */}
-          <p className="text-white font-extrabold text-xl leading-tight mb-1 drop-shadow">
+          <p className="text-white font-black text-xl leading-tight mb-1">
             {promo.title}
           </p>
 
           {/* Subtitle */}
           {promo.subtitle && (
-            <p className="text-white/85 text-sm leading-snug drop-shadow" style={{ marginBottom: timeLeft ? '12px' : promo.code ? '12px' : '0' }}>
+            <p className="text-white/70 text-sm leading-snug mb-3">
               {promo.subtitle}
             </p>
           )}
 
           {/* Countdown */}
           {timeLeft && timeLeft !== 'loading' && timeLeft !== 'expired' && (
-            <div className="flex items-end gap-2 mb-3">
-              <span className="text-white/70 text-[10px] font-bold uppercase tracking-wider mr-1">Ends in</span>
-              {timeLeft.d > 0 && <CountdownBlock label="days" value={timeLeft.d} />}
-              <CountdownBlock label="hrs"  value={timeLeft.h} />
-              <CountdownBlock label="min"  value={timeLeft.m} />
-              <CountdownBlock label="sec"  value={timeLeft.s} />
+            <div className="flex items-center gap-1.5 mb-3">
+              <span className="text-white/50 text-[11px] font-semibold">Ends in</span>
+              <span className="text-white font-mono font-bold text-[13px]">
+                {timeLeft.d > 0 ? `${timeLeft.d}d ` : ''}
+                {String(timeLeft.h).padStart(2,'0')}h {String(timeLeft.m).padStart(2,'0')}m {String(timeLeft.s).padStart(2,'0')}s
+              </span>
             </div>
           )}
 
           {/* Promo code pill */}
           {promo.code && (
-            <div className="inline-flex items-center gap-2 bg-white rounded-xl px-4 py-2 shadow-sm">
-              <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Use code</span>
-              <span className="text-brand-brown font-extrabold text-base tracking-widest">{promo.code}</span>
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5">
+              <span className="text-white/60 text-[10px] font-bold uppercase tracking-wider">Code:</span>
+              <span className="text-brand-secondary font-black text-sm tracking-widest">{promo.code}</span>
             </div>
           )}
         </div>
