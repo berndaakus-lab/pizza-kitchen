@@ -1,5 +1,5 @@
 -- ============================================================
--- UGs Kitchen V2 — Supabase Schema & Seed Data
+-- CapitalView Pizza — Supabase Schema & Seed Data
 -- Run this in the Supabase SQL Editor
 -- Safe to run from scratch — drops everything and rebuilds clean
 -- ============================================================
@@ -315,7 +315,7 @@ create table if not exists push_subscriptions (
 insert into branches (id, name, slug, address, delivery_locations, sort_order) values
   (
     'b1000000-0000-0000-0000-000000000001',
-    'UGs Kitchen — Central',
+    'CapitalView Pizza — Central',
     'central',
     'Koforidua Central, Eastern Region',
     '["Koforidua Central","Adweso","Effiduase","Koforidua Station","Oyoko","Nsukwao","Zongo","Hospital Area","Pick-Up (No Delivery)"]',
@@ -323,7 +323,7 @@ insert into branches (id, name, slug, address, delivery_locations, sort_order) v
   ),
   (
     'b1000000-0000-0000-0000-000000000002',
-    'UGs Kitchen — KTU Campus',
+    'CapitalView Pizza — KTU Campus',
     'ktu',
     'Koforidua Technical University Area',
     '["KTU Campus","Adweso","Asokore","Koforidua Central","Nkurakan","Pick-Up (No Delivery)"]',
