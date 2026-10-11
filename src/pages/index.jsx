@@ -3,10 +3,9 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import { ShoppingBag, MapPin, ChevronDown, User, LogOut, History, UserCircle2 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
 import MenuGrid from '../components/MenuGrid'
-import OrderDrawer from '../components/OrderDrawer'
-import PayStatus from '../components/PayStatus'
 import ReviewSection from '../components/ReviewSection'
 import PromoBanner from '../components/PromoBanner'
 import BranchSelector from '../components/BranchSelector'
@@ -21,7 +20,6 @@ export default function Home() {
   const [menuItems,   setMenuItems]   = useState([])
   const [categories,  setCategories]  = useState([])
   const [loading,     setLoading]     = useState(true)
-  const [paidOrder,   setPaidOrder]   = useState(null)
   const [showAuth,    setShowAuth]    = useState(false)
   const [showAccMenu, setShowAccMenu] = useState(false)
   const router = useRouter()
@@ -39,7 +37,7 @@ export default function Home() {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
 
-  const { totalItems, openDrawer, clearCart } = useCart()
+  const { totalItems, clearCart } = useCart()
   const { currentBranch, switchBranch, loading: branchLoading } = useBranch()
   const { customer, isLoggedIn, signOut } = useAuth()
 
@@ -59,11 +57,10 @@ export default function Home() {
     }
   }, [router.query.signin])
 
-  // Auto-open cart drawer when redirected back from reorder
+  // Redirect to checkout when redirected back from reorder
   useEffect(() => {
     if (router.query.opencart === '1') {
-      openDrawer()
-      router.replace('/', undefined, { shallow: true })
+      router.replace('/checkout')
     }
   }, [router.query.opencart])
 
@@ -99,10 +96,6 @@ export default function Home() {
 
     loadMenu()
   }, [currentBranch])
-
-  function handlePaymentSuccess(order) {
-    setPaidOrder(order)
-  }
 
   return (
     <>
@@ -142,7 +135,7 @@ export default function Home() {
             <div className="flex items-center gap-2">
               {/* Cart icon */}
               <button
-                onClick={openDrawer}
+                onClick={() => router.push('/checkout')}
                 className="relative w-10 h-10 flex items-center justify-center rounded-full text-white/80 hover:text-white"
               >
                 <ShoppingBag size={20} />
@@ -267,14 +260,6 @@ export default function Home() {
 
       {/* Branch selector overlay */}
       <BranchSelector />
-
-      {/* Checkout drawer */}
-      <OrderDrawer onPaymentSuccess={handlePaymentSuccess} />
-
-      {/* Success overlay */}
-      {paidOrder && (
-        <PayStatus order={paidOrder} onDismiss={() => setPaidOrder(null)} />
-      )}
 
       {/* Auth modal */}
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}

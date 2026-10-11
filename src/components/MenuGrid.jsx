@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
-import { Plus, Minus, UtensilsCrossed, Clock, ArrowLeft, ChevronRight } from 'lucide-react'
+import { useRouter } from 'next/router'
+import { Plus, Minus, UtensilsCrossed, Clock, ArrowLeft } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 
 function formatGHS(amount) {
@@ -141,12 +142,13 @@ function MenuCard({ item, disabled }) {
 }
 
 // ── Cart floating bar ────────────────────────────────────────────
-function CartBar({ totalItems, totalAmount, openDrawer }) {
+function CartBar({ totalItems, totalAmount }) {
+  const router = useRouter()
   if (totalItems === 0) return null
   return (
     <div className="fixed bottom-0 left-0 right-0 px-4 pb-4 pt-2 bg-transparent pointer-events-none z-40">
       <button
-        onClick={openDrawer}
+        onClick={() => router.push('/checkout')}
         className="pointer-events-auto w-full max-w-lg mx-auto flex items-center justify-between bg-brand-dark text-white font-bold rounded-[20px] px-5 py-4 shadow-drawer active:opacity-95 transition-opacity"
       >
         <span className="bg-brand-primary rounded-lg px-2.5 py-0.5 text-sm font-black text-white">
@@ -166,7 +168,7 @@ function CartBar({ totalItems, totalAmount, openDrawer }) {
 
 // ── Main export ──────────────────────────────────────────────────
 export default function MenuGrid({ menuItems, categories, loading, disabled }) {
-  const { totalItems, totalAmount, openDrawer } = useCart()
+  const { totalItems, totalAmount } = useCart()
   const [selectedCat, setSelectedCat] = useState(null)
 
   if (loading) {
@@ -219,7 +221,7 @@ export default function MenuGrid({ menuItems, categories, loading, disabled }) {
           ))}
         </div>
 
-        <CartBar totalItems={totalItems} totalAmount={totalAmount} openDrawer={openDrawer} />
+        <CartBar totalItems={totalItems} totalAmount={totalAmount} />
       </div>
     )
   }
@@ -243,7 +245,7 @@ export default function MenuGrid({ menuItems, categories, loading, disabled }) {
         ))}
       </div>
 
-      <CartBar totalItems={totalItems} totalAmount={totalAmount} openDrawer={openDrawer} />
+      <CartBar totalItems={totalItems} totalAmount={totalAmount} />
     </div>
   )
 }
