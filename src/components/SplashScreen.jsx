@@ -36,9 +36,9 @@ export default function SplashScreen() {
       {/* Logo */}
       <div className="flex flex-col items-center gap-4">
         <img
-          src="/icon-512.png"
+          src="/CapitalViewlogo.png"
           alt="CapitalView Pizza"
-          className="w-28 h-28 rounded-3xl shadow-xl"
+          className="w-28 h-28 object-contain"
           style={{ animation: 'splashPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both' }}
         />
         <div className="text-center">
