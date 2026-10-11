@@ -324,12 +324,12 @@ insert into branches (id, name, slug, address, delivery_locations, sort_order) v
   );
 
 -- ── Categories ───────────────────────────────────────────────
--- 3 categories: Pizza (hero), Fried Rice, Jollof Rice.
 -- Image URLs to be set from the admin panel after upload.
 insert into categories (id, branch_id, name, sort_order) values
-  ('a1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'Pizza',       1),
-  ('a1000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'Fried Rice',  2),
-  ('a1000000-0000-0000-0000-000000000003', 'b1000000-0000-0000-0000-000000000001', 'Jollof Rice', 3);
+  ('a1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'Pizza',                1),
+  ('a1000000-0000-0000-0000-000000000002', 'b1000000-0000-0000-0000-000000000001', 'Fried Rice',           2),
+  ('a1000000-0000-0000-0000-000000000003', 'b1000000-0000-0000-0000-000000000001', 'Jollof Rice',          3),
+  ('a1000000-0000-0000-0000-000000000004', 'b1000000-0000-0000-0000-000000000001', 'Food Baskets & Promos',4);
 
 -- ── Menu Items ────────────────────────────────────────────────
 -- Prices exactly from the Capital View Hotel food menu (S / M / L).
@@ -416,6 +416,46 @@ insert into menu_items (branch_id, category_id, name, price, wait_time_minutes, 
   ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Small)',         69.00, 20, true,  7),
   ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Medium)',        84.00, 20, true,  8),
   ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000003','Jollof Rice with Tilapia (Large)',         99.00, 20, true,  9);
+
+-- FOOD BASKETS & PROMOS
+-- Each bundle is one menu item; contents listed in the description.
+insert into menu_items (branch_id, category_id, name, description, price, wait_time_minutes, is_available, is_popular, sort_order) values
+
+  -- Family Pack
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Family Pack',
+   'Goat/Beef/Chicken Jollof · CV Fried Rice · Mixed Salad · Samosa & Spring Roll · Chicken Pieces · Medium Pizza · Assorted Fruit · Don Simon · Ceres · 3 Can Minerals · Non-alcoholic Wine · 2 Big Chocolate · 2 Bottle Water · 1 Flower',
+   1200.00, 45, true, true, 1),
+
+  -- Medium Pack
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Medium Pack',
+   'Goat/Beef/Chicken Jollof · CV Fried Rice · Mixed Salad · Samosa & Spring Roll · Chicken Pieces · Small Pizza · Assorted Fruit · Don Simon Fruit Juice · Non-alcoholic Wine · Big Chocolate · 2 Bottle Water · 1 Flower',
+   1000.00, 40, true, false, 2),
+
+  -- Small Pack
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Small Pack',
+   'Goat/Beef/Chicken Jollof · CV Fried Rice · Mixed Salad · Chicken Pieces · Small Pizza · Assorted Fruit · Don Simon Fruit Drink · Non-alcoholic Wine · Big Chocolate · 1 Flower',
+   900.00, 35, true, false, 3),
+
+  -- Pizza Promo — Large
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Pizza Promo (Large)',
+   'CV Large Pizza · 1.5 Liter Coke · 1 Big Chocolate · 1 Flower — FREE DELIVERY',
+   280.00, 35, true, true, 4),
+
+  -- Pizza Promo — Medium
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Pizza Promo (Medium)',
+   'CV Medium Pizza · 1.5 Liter Coke · 1 Big Chocolate · 1 Flower — FREE DELIVERY',
+   260.00, 30, true, false, 5),
+
+  -- Couples Retreat
+  ('b1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000004',
+   'Couples Retreat (Tower)',
+   'Room + Decor · Dinner for 2 · Wine · Balloons · Banquet (banquet comes at additional fee). Contact us to book: 0244389984 / 0201006111 / 0559686831',
+   2000.00, 0, true, true, 6);
 
 -- ── Menu Items (second branch) ───────────────────────────────
 -- When you open a second location, duplicate the section above and replace
