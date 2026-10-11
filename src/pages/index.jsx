@@ -37,7 +37,7 @@ export default function Home() {
   }, [])
 
   const { totalItems, clearCart } = useCart()
-  const { currentBranch, switchBranch, loading: branchLoading } = useBranch()
+  const { branches, currentBranch, switchBranch, loading: branchLoading } = useBranch()
   const { customer, isLoggedIn, signOut } = useAuth()
 
   const [branchOpen, setBranchOpen] = useState(true)
@@ -116,7 +116,7 @@ export default function Home() {
               <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-9 h-9 object-contain flex-shrink-0" />
               <div>
                 <p className="font-extrabold text-white text-[15px] leading-tight">CapitalView Pizza</p>
-                {currentBranch && (
+                {currentBranch && branches.length > 1 && (
                   <button
                     onClick={switchBranch}
                     className="flex items-center gap-1 text-[11px] text-white/60 font-medium leading-tight"
@@ -125,6 +125,12 @@ export default function Home() {
                     {currentBranch.name}
                     <ChevronDown size={9} />
                   </button>
+                )}
+                {currentBranch && branches.length === 1 && (
+                  <p className="flex items-center gap-1 text-[11px] text-white/60 font-medium leading-tight">
+                    <MapPin size={9} />
+                    {currentBranch.name}
+                  </p>
                 )}
               </div>
             </div>
