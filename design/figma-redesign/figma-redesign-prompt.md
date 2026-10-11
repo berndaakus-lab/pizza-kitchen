@@ -1,4 +1,4 @@
-# Figma Redesign Prompt — [RESTAURANT NAME] Ordering Platform
+# Figma Redesign Prompt — CapitalView Pizza  Ordering Platform
 
 > This prompt is self-contained. Copy it directly into Figma AI or hand it to a Figma designer. No other documents are required to understand the design task.
 
@@ -31,20 +31,21 @@ Do not design features that do not exist. Do not design new payment methods, new
 
 ### Colors
 
-| Token | Hex | Usage |
-|---|---|---|
-| Primary | `#D62828` | CTA buttons, prices, active states, key accents |
-| Secondary / Accent | `#F7A800` | Badges, Popular label, countdown, highlights |
-| Dark | `#1A1A1A` | Nav, footer background, primary text |
-| Surface | `#FFF9F5` | Page background |
-| Muted | `#F2EBE3` | Card backgrounds, input fill, skeleton |
-| Cream | `#FEF3E2` | Section backgrounds, selected item backgrounds |
-| Success | `#2D6A4F` | Paid / delivered status |
-| Error | `#C1121F` | Cancelled / failed status, field errors |
-| Text | `#1A1A1A` | Body text |
-| Text Subtle | `#6B6B6B` | Secondary text, labels, captions |
-| Border | `#E8DDD5` | Input borders, dividers |
-| White | `#FFFFFF` | Card surfaces, modals |
+All three primary colors are taken directly from the client's logo (red circle + yellow V mark + green leaf).
+
+| Token | Hex | Source | Usage |
+|---|---|---|---|
+| Primary | `#C41C1C` | Logo red circle | CTA buttons, prices, active states, key accents |
+| Secondary | `#F5C800` | Logo yellow V mark | Popular badge, countdown, promo highlights |
+| Green | `#27A327` | Logo green leaf | Delivered / success states, freshness accents |
+| Dark | `#1A1A1A` | Neutral | Nav, footer background, primary text |
+| Surface | `#FFF9F5` | Neutral warm | Page background |
+| Muted | `#F2EBE3` | Neutral warm | Card backgrounds, input fill, skeleton |
+| Cream | `#FEF3E2` | Neutral warm | Section backgrounds, selected states |
+| Error | `#A01515` | Primary darkened | Cancelled / failed status, field errors |
+| Text Subtle | `#6B6B6B` | Neutral | Secondary text, labels, captions |
+| Border | `#E8DDD5` | Neutral warm | Input borders, dividers |
+| White | `#FFFFFF` | — | Card surfaces, modals |
 
 ### Typography
 
@@ -76,11 +77,11 @@ Primary: **Sora** (headings and display). Body: **Inter** (all UI text, labels, 
 
 | Variant | Fill | Text | Usage |
 |---|---|---|---|
-| Primary | `#D62828` | White | Place Order, Add to Cart, Save |
+| Primary | `#C41C1C` | White | Place Order, Add to Cart, Save |
 | Secondary | `#1A1A1A` | White | Cart bar "View Order" |
-| Ghost | Transparent | `#D62828` | Secondary CTA, outline actions |
+| Ghost | Transparent | `#C41C1C` | Secondary CTA, outline actions |
 | Muted | `#F2EBE3` | `#1A1A1A` | Close, Cancel, Back |
-| Danger | `#C1121F` | White | Delete, Cancel order |
+| Danger | `#A01515` | White | Delete, Cancel order |
 | Disabled | `#F2EBE3` | `#6B6B6B` | Out of stock, closed branch |
 
 Sizes: Large `52px tall` (full-width), Medium `44px tall`, Small `32px tall`, Icon `36×36px` (circle).

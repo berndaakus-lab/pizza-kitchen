@@ -1,6 +1,6 @@
 # Pizza Restaurant — Brand & Design Brief
 
-> This brief proposes a visual direction for the new restaurant client. Official brand assets (name, logo, colors) have not yet been provided. All brand placeholders are marked. The proposed palette and system may be replaced by the client's official branding.
+> Brand colors are derived directly from the client's logo (red circle + yellow V mark + green leaf). All other placeholders (name, tagline, photography) remain to be confirmed by the client.
 
 ---
 
@@ -32,27 +32,26 @@ A premium, modern restaurant online ordering platform. The restaurant's menu cen
 
 ---
 
-## 4. Proposed Color Palette
+## 4. Color Palette — Derived from Client Logo
 
-> Replace with official brand colors when provided.
+The three logo colors (red circle, yellow V mark, green leaf) form the foundation of the entire design system. Every color below is sourced directly from the logo or is a neutral supporting tone.
 
-| Token | Hex | Usage |
-|---|---|---|
-| `brand-primary` | `#D62828` | Primary CTA buttons, active states, prices, key accents |
-| `brand-secondary` | `#F7A800` | Badges, highlights, "Popular" label, countdown accents |
-| `brand-dark` | `#1A1A1A` | Primary text, nav background, footer background |
-| `brand-surface` | `#FFF9F5` | Page background (warm off-white) |
-| `brand-muted` | `#F2EBE3` | Card backgrounds, input backgrounds, skeleton loaders |
-| `brand-cream` | `#FEF3E2` | Section backgrounds, selected states |
-| `brand-success` | `#2D6A4F` | Paid/delivered status badges |
-| `brand-error` | `#C1121F` | Error states, cancelled badges |
-| `brand-text` | `#1A1A1A` | Body text |
-| `brand-text-subtle` | `#6B6B6B` | Secondary text, labels, placeholders |
-| `brand-border` | `#E8DDD5` | Dividers, input borders |
-| White | `#FFFFFF` | Cards, modals, form backgrounds |
+| Token | Hex | Source | Usage |
+|---|---|---|---|
+| `brand-primary` | `#C41C1C` | Logo red circle | CTA buttons, prices, active states, key accents |
+| `brand-secondary` | `#F5C800` | Logo yellow V mark | "Popular" badge, countdown, highlights, promo accents |
+| `brand-green` | `#27A327` | Logo green leaf | "Delivered" badge, success states, fresh-food accents |
+| `brand-dark` | `#1A1A1A` | Neutral | Nav, footer, primary text |
+| `brand-surface` | `#FFF9F5` | Neutral warm | Page background |
+| `brand-muted` | `#F2EBE3` | Neutral warm | Card backgrounds, input fill, skeleton |
+| `brand-cream` | `#FEF3E2` | Neutral warm | Section backgrounds, selected states |
+| `brand-error` | `#A01515` | Primary darkened | Error states, cancelled badges |
+| `brand-text-subtle` | `#6B6B6B` | Neutral | Secondary text, labels, placeholders |
+| `brand-border` | `#E8DDD5` | Neutral warm | Input borders, dividers |
+| White | `#FFFFFF` | — | Cards, modals, form backgrounds |
 
 ### Palette rationale
-The deep red (`#D62828`) is warm, food-forward, and culturally readable as "appetite and energy." The amber (`#F7A800`) provides energy and highlights without clashing. The warm off-white background (`#FFF9F5`) gives the entire UI a baked, toasted feeling consistent with a pizza-forward identity.
+The logo uses a classic red-yellow-green trio — bold, high-contrast, and immediately recognisable. Red (`#C41C1C`) drives urgency and appetite on CTAs and prices. Yellow (`#F5C800`) adds warmth and draws the eye to badges and highlights. Green (`#27A327`) signals freshness and completes the brand story, used for "delivered" and success states. The warm neutral backgrounds (cream / muted) ensure the three logo colors pop without visual fatigue.
 
 ---
 

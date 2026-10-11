@@ -10,24 +10,27 @@ The existing Tailwind tokens in `tailwind.config.js` must be replaced with the n
 
 ### File: `tailwind.config.js`
 
-| Current token | Current hex | New token | New hex |
-|---|---|---|---|
-| `brand-orange` | `#F38F1D` | `brand-primary` | `#D62828` |
-| `brand-brown` | `#663300` | `brand-secondary` | `#F7A800` |
-| `brand-dark` | `#151212` | `brand-dark` | `#1A1A1A` |
-| `brand-cream` | `#FFF8F0` | `brand-surface` | `#FFF9F5` |
-| `brand-muted` | `#F5EDE0` | `brand-muted` | `#F2EBE3` |
-| — | — | `brand-cream` | `#FEF3E2` |
-| — | — | `brand-success` | `#2D6A4F` |
-| — | — | `brand-error` | `#C1121F` |
-| — | — | `brand-text-subtle` | `#6B6B6B` |
-| — | — | `brand-border` | `#E8DDD5` |
+Colors sourced directly from the client logo (red circle `#C41C1C` · yellow V `#F5C800` · green leaf `#27A327`).
+
+| Current token | Current hex | New token | New hex | Logo source |
+|---|---|---|---|---|
+| `brand-orange` | `#F38F1D` | `brand-primary` | `#C41C1C` | Red circle |
+| `brand-brown` | `#663300` | `brand-secondary` | `#F5C800` | Yellow V mark |
+| — | — | `brand-green` | `#27A327` | Green leaf |
+| `brand-dark` | `#151212` | `brand-dark` | `#1A1A1A` | Neutral |
+| `brand-cream` | `#FFF8F0` | `brand-surface` | `#FFF9F5` | Neutral |
+| `brand-muted` | `#F5EDE0` | `brand-muted` | `#F2EBE3` | Neutral |
+| — | — | `brand-cream` | `#FEF3E2` | Neutral |
+| — | — | `brand-success` | `#27A327` | Green leaf (reused) |
+| — | — | `brand-error` | `#A01515` | Primary darkened |
+| — | — | `brand-text-subtle` | `#6B6B6B` | Neutral |
+| — | — | `brand-border` | `#E8DDD5` | Neutral |
 
 Add `fontFamily.sans` entry: `['Sora', 'Inter', 'system-ui', 'sans-serif']` for headings, keep `Inter` for body.
 
 Add `borderRadius` tokens: `sm: '8px'`, `md: '12px'`, `lg: '16px'`, `xl: '20px'`, `2xl: '24px'`.
 
-Add `boxShadow` tokens: `card: '0 1px 4px rgba(0,0,0,0.06)'`, `elevated: '0 4px 16px rgba(0,0,0,0.10)'`, `button: '0 2px 8px rgba(214,40,40,0.30)'`.
+Add `boxShadow` tokens: `card: '0 1px 4px rgba(0,0,0,0.06)'`, `elevated: '0 4px 16px rgba(0,0,0,0.10)'`, `button: '0 2px 8px rgba(196,28,28,0.30)'`.
 
 ---
 
