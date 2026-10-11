@@ -3,7 +3,7 @@ import { CheckCircle2, UtensilsCrossed, Clock, Copy, Check, LogIn } from 'lucide
 import Link from 'next/link'
 import { useCustomerPush } from '../hooks/usePush'
 
-const REMINDER_KEY = 'ugs_reminder'
+const REMINDER_KEY = 'cv_reminder'
 
 async function fireAutoReady(order) {
   try {

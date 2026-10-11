@@ -169,7 +169,7 @@ export default function ComingSoon() {
           <h1
             className="text-5xl md:text-7xl font-black tracking-tight mb-1 fade-up fade-up-1 shimmer-text"
           >
-            UGs Kitchen
+            CapitalView Pizza
           </h1>
 
           <p
@@ -214,11 +214,11 @@ export default function ComingSoon() {
           >
             Questions? Reach us on 059 240 0967 or at{' '}
             <a
-              href="mailto:info@ugskitchen.com"
+              href="mailto:info@capitalviewpizza.com"
               className="underline underline-offset-2 hover:text-orange-300 transition-colors"
               style={{ color: 'rgba(255,200,130,0.9)' }}
             >
-              info@ugskitchen.com
+              info@capitalviewpizza.com
             </a>
           </p>
         </div>
@@ -228,7 +228,7 @@ export default function ComingSoon() {
           className="absolute bottom-4 text-xs fade-up fade-up-5"
           style={{ color: 'rgba(255,200,130,0.3)' }}
         >
-          © {new Date().getFullYear()} UGs Kitchen. All rights reserved.
+          © {new Date().getFullYear()} CapitalView Pizza. All rights reserved.
         </p>
       </div>
     </>

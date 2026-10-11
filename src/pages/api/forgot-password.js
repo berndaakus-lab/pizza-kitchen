@@ -11,7 +11,7 @@ const supabase = createClient(
 
 function generatePassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return 'UGS-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  return 'CVP-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
 export default async function handler(req, res) {
@@ -42,10 +42,10 @@ export default async function handler(req, res) {
     .eq('id', customer.id)
 
   const message =
-    `Hi ${customer.name}! Your UGs Kitchen password has been reset.\n` +
+    `Hi ${customer.name}! Your CapitalView Pizza password has been reset.\n` +
     `Username: ${customer.username ?? customer.phone}\n` +
     `New password: ${newPassword}\n` +
-    `Sign in at ugskitchen.com and change your password from your profile.`
+    `Sign in at capitalviewpizza.com and change your password from your profile.`
 
   await sendSMS({ to: toInternational(clean), message })
 

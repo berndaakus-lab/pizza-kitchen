@@ -48,9 +48,11 @@ function LoginScreen({ onLogin }) {
   return (
     <div className="min-h-screen bg-brand-cream flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl p-8 w-full max-w-xs shadow-xl text-center">
-        <img src="/logo-ugs.jpeg" alt="UGs Kitchen" className="w-14 h-14 object-contain mx-auto mb-4" />
+        <div className="w-14 h-14 rounded-2xl bg-brand-primary flex items-center justify-center mx-auto mb-4">
+          <span className="text-white font-black text-xl leading-none">CV</span>
+        </div>
         <h1 className="text-xl font-extrabold text-brand-dark mb-1">Delivery Login</h1>
-        <p className="text-xs text-gray-400 mb-6">UGs Kitchen · Delivery</p>
+        <p className="text-xs text-gray-400 mb-6">CapitalView Pizza · Delivery</p>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
@@ -254,7 +256,7 @@ export default function DeliveryPage() {
   return (
     <>
       <Head>
-        <title>Delivery · UGs Kitchen</title>
+        <title>Delivery · CapitalView Pizza</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 

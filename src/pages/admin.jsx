@@ -891,7 +891,7 @@ export default function AdminPage() {
     if (type === 'day') {
       const rows = ordersToRows(orders, branchLabel)
       if (!rows.length) { alert('No orders for this day.'); setExporting(false); return }
-      downloadExcel(rows, `UGs_Orders_${selectedDate}.xlsx`)
+      downloadExcel(rows, `CV_Orders_${selectedDate}.xlsx`)
 
     } else if (type === 'month') {
       const [y, m] = selectedDate.split('-')
@@ -899,7 +899,7 @@ export default function AdminPage() {
       const data = await fetchRange(`${y}-${m}-01T00:00:00Z`, `${y}-${m}-${String(lastDay).padStart(2,'0')}T23:59:59Z`)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders for this month.'); setExporting(false); return }
-      downloadExcel(rows, `UGs_Orders_${y}-${m}.xlsx`)
+      downloadExcel(rows, `CV_Orders_${y}-${m}.xlsx`)
 
     } else if (type === 'range') {
       if (!exportFrom || !exportTo) { alert('Please select both a start and end date.'); setExporting(false); return }
@@ -907,13 +907,13 @@ export default function AdminPage() {
       const data = await fetchRange(`${exportFrom}T00:00:00Z`, `${exportTo}T23:59:59Z`)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders in this date range.'); setExporting(false); return }
-      downloadExcel(rows, `UGs_Orders_${exportFrom}_to_${exportTo}.xlsx`)
+      downloadExcel(rows, `CV_Orders_${exportFrom}_to_${exportTo}.xlsx`)
 
     } else if (type === 'all') {
       const data = await fetchRange(null, null)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders found.'); setExporting(false); return }
-      downloadExcel(rows, `UGs_Orders_ALL.xlsx`)
+      downloadExcel(rows, `CV_Orders_ALL.xlsx`)
     }
 
     setExporting(false)
@@ -2169,7 +2169,7 @@ export default function AdminPage() {
                     <input value={branchForm.slug ?? ''} onChange={e => setBranchForm(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s/g, '-') }))}
                       placeholder="e.g. accra-central"
                       className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
-                    <p className="text-[11px] text-gray-400 mt-1">Used in the URL: ugskitchen.com?branch=<b>{branchForm.slug || 'slug'}</b></p>
+                    <p className="text-[11px] text-gray-400 mt-1">Used in the URL: capitalviewpizza.com?branch=<b>{branchForm.slug || 'slug'}</b></p>
                   </div>
 
                   <div>

@@ -4,7 +4,7 @@ const webpush = require('web-push')
 const { createClient } = require('@supabase/supabase-js')
 
 webpush.setVapidDetails(
-  `mailto:${process.env.VAPID_EMAIL || 'admin@ugskitchen.com'}`,
+  `mailto:${process.env.VAPID_EMAIL || 'admin@capitalviewpizza.com'}`,
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
   process.env.VAPID_PRIVATE_KEY
 )

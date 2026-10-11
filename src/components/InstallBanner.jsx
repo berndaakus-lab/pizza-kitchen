@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
-const DISMISSED_KEY = 'ugs_install_dismissed'
+const DISMISSED_KEY = 'cv_install_dismissed'
 
 // Share icon (box with arrow) — same visual used by Safari + Chrome on iOS
 function ShareIcon({ className }) {
@@ -95,7 +95,7 @@ export default function InstallBanner() {
         <div className="bg-brand-dark text-white rounded-2xl px-4 py-4 shadow-2xl flex flex-col gap-3 max-w-sm mx-auto">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <img src="/icon-192.png" alt="UGs Kitchen" className="w-10 h-10 rounded-xl flex-shrink-0" />
+              <img src="/icon-192.png" alt="CapitalView Pizza" className="w-10 h-10 rounded-xl flex-shrink-0" />
               <div>
                 <p className="font-extrabold text-sm leading-tight">Add to Home Screen</p>
                 <p className="text-xs text-gray-400 mt-0.5">Open like an app, no browser bar</p>
@@ -127,7 +127,7 @@ export default function InstallBanner() {
   return (
     <div className="fixed bottom-4 left-4 right-4 z-[60] animate-slide-up">
       <div className="bg-brand-dark text-white rounded-2xl px-4 py-4 shadow-2xl flex items-center gap-3 max-w-sm mx-auto">
-        <img src="/icon-192.png" alt="UGs Kitchen" className="w-10 h-10 rounded-xl flex-shrink-0" />
+        <img src="/icon-192.png" alt="CapitalView Pizza" className="w-10 h-10 rounded-xl flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="font-extrabold text-sm">Add to Home Screen</p>
           <p className="text-xs text-gray-400 mt-0.5">Open like an app, anytime</p>

@@ -10,7 +10,7 @@ import SplashScreen from '../components/SplashScreen'
 
 const COMING_SOON = process.env.NEXT_PUBLIC_COMING_SOON === 'true'
 
-const REMINDER_KEY = 'ugs_reminder'
+const REMINDER_KEY = 'cv_reminder'
 
 // Backup: if customer closed the app before the countdown finished,
 // fire auto-ready the next time they open the app (if time has passed).

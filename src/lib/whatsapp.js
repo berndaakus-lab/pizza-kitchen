@@ -35,17 +35,17 @@ const CUSTOMER_MESSAGES = {
     `✅ *Order Confirmed!*\n` +
     `Your order *#${String(order.id).slice(-6).toUpperCase()}* has been received and our kitchen is preparing it now.\n\n` +
     `🕐 Estimated time: *20–35 mins*\n\n` +
-    `Thank you for choosing *UGs Kitchen!* 🍽️`,
+    `Thank you for choosing *CapitalView Pizza!* 🍽️`,
 
   ready: order =>
     `Hi ${order.customer_name}! 👋\n\n` +
     `📦 *Your Order is Ready!*\n` +
     `Order *#${String(order.id).slice(-6).toUpperCase()}* is packed and ready.\n\n` +
     `${order.delivery_location === 'Pick-Up (No Delivery)'
-      ? '🏪 Please come in to collect your order.\n\n⭐ Enjoyed your meal? Leave us a quick review:\n👉 ' + (process.env.NEXT_PUBLIC_APP_URL ?? 'https://ugskitchen.com') + '/review'
+      ? '🏪 Please come in to collect your order.\n\n⭐ Enjoyed your meal? Leave us a quick review:\n👉 ' + (process.env.NEXT_PUBLIC_APP_URL ?? 'https://capitalviewpizza.com') + '/review'
       : `🛵 Our delivery rider is on the way to *${order.delivery_location}*!`
     }\n\n` +
-    `UGs Kitchen 🍽️`,
+    `CapitalView Pizza 🍽️`,
 
   delivered: order =>
     `Hi ${order.customer_name}! 👋\n\n` +
@@ -54,8 +54,8 @@ const CUSTOMER_MESSAGES = {
     `We hope you enjoy your meal! 😋\n\n` +
     `⭐ *How was your experience?*\n` +
     `We'd love to hear from you — it only takes 30 seconds:\n` +
-    `👉 ${(process.env.NEXT_PUBLIC_APP_URL ?? 'https://ugskitchen.com')}/review\n\n` +
-    `See you next time — *UGs Kitchen* 🍽️`,
+    `👉 ${(process.env.NEXT_PUBLIC_APP_URL ?? 'https://capitalviewpizza.com')}/review\n\n` +
+    `See you next time — *CapitalView Pizza* 🍽️`,
 
   cancelled: order =>
     `Hi ${order.customer_name},\n\n` +
@@ -63,7 +63,7 @@ const CUSTOMER_MESSAGES = {
     `We're sorry, but we were unable to fulfil your order at this time.\n\n` +
     `If you were charged, your MoMo refund will reflect within *24–48 hours*.\n\n` +
     `Please call us or place a new order. We apologise for the inconvenience.\n\n` +
-    `— *UGs Kitchen*`,
+    `— *CapitalView Pizza*`,
 }
 
 export function notifyCustomer(order, status) {

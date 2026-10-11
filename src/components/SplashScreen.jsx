@@ -13,8 +13,8 @@ export default function SplashScreen() {
     if (!isStandalone) return
 
     // Only on first open per session
-    if (sessionStorage.getItem('ugs_splashed')) return
-    sessionStorage.setItem('ugs_splashed', '1')
+    if (sessionStorage.getItem('cv_splashed')) return
+    sessionStorage.setItem('cv_splashed', '1')
 
     setVisible(true)
     const fadeTimer = setTimeout(() => setHiding(true), 1800)
@@ -37,13 +37,13 @@ export default function SplashScreen() {
       <div className="flex flex-col items-center gap-4">
         <img
           src="/icon-512.png"
-          alt="UGs Kitchen"
+          alt="CapitalView Pizza"
           className="w-28 h-28 rounded-3xl shadow-xl"
           style={{ animation: 'splashPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both' }}
         />
         <div className="text-center">
-          <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight">UGs Kitchen</h1>
-          <p className="text-sm text-brand-orange font-semibold mt-1">Fresh food, fast delivery</p>
+          <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight">CapitalView Pizza</h1>
+          <p className="text-sm text-brand-primary font-semibold mt-1">Fresh pizza, fast delivered</p>
         </div>
       </div>
 

@@ -13,7 +13,7 @@ export default function Document() {
         {/* iOS / Safari "Add to Home Screen" support */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="UGs Kitchen" />
+        <meta name="apple-mobile-web-app-title" content="CapitalView Pizza" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
 
         {/* iOS splash screens — covers common iPhone sizes */}
