@@ -306,6 +306,20 @@ create table if not exists push_subscriptions (
   created_at timestamptz default now()
 );
 
+-- ─── DATA API GRANTS ─────────────────────────────────────────
+-- Required for Supabase Data API (PostgREST / supabase-js) to access
+-- tables created after October 30 2025. Safe to run on existing tables too.
+
+grant select, insert, update, delete on public.branches          to anon, authenticated, service_role;
+grant select, insert, update, delete on public.staff             to anon, authenticated, service_role;
+grant select, insert, update, delete on public.customers         to anon, authenticated, service_role;
+grant select, insert, update, delete on public.categories        to anon, authenticated, service_role;
+grant select, insert, update, delete on public.menu_items        to anon, authenticated, service_role;
+grant select, insert, update, delete on public.orders            to anon, authenticated, service_role;
+grant select, insert, update, delete on public.reviews           to anon, authenticated, service_role;
+grant select, insert, update, delete on public.push_subscriptions to anon, authenticated, service_role;
+grant select, insert, update, delete on public.promos            to anon, authenticated, service_role;
+
 -- ─── SEED DATA ───────────────────────────────────────────────
 
 -- ── Branch ───────────────────────────────────────────────────

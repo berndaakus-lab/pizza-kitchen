@@ -10,3 +10,5 @@ create table if not exists promos (
 
 -- If table already exists, just add the image column
 alter table promos add column if not exists image text;
+
+grant select, insert, update, delete on public.promos to anon, authenticated, service_role;

@@ -10,5 +10,7 @@ create table if not exists push_subscriptions (
   created_at timestamptz default now()
 );
 
+grant select, insert, update, delete on public.push_subscriptions to anon, authenticated, service_role;
+
 -- Clean up expired subscriptions older than 90 days (optional, run periodically)
 -- delete from push_subscriptions where created_at < now() - interval '90 days';
