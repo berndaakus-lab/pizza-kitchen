@@ -9,8 +9,8 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          primary:      '#C41C1C', // logo red circle
-          secondary:    '#F5C800', // logo yellow V
+          primary:      '#C00408', // logo red circle
+          secondary:    '#F5C800', // menu yellow
           green:        '#27A327', // logo green leaf
           dark:         '#1A1A1A',
           surface:      '#FFF9F5',
@@ -37,7 +37,7 @@ module.exports = {
         drawer:   '0 -8px 40px rgba(0,0,0,0.18)',
         card:     '0 1px 4px rgba(0,0,0,0.06)',
         elevated: '0 4px 16px rgba(0,0,0,0.10)',
-        button:   '0 2px 8px rgba(196,28,28,0.30)',
+        button:   '0 2px 8px rgba(192,4,8,0.30)',
       },
       animation: {
         'slide-up': 'slideUp 0.3s ease-out',

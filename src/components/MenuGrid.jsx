@@ -210,7 +210,7 @@ export default function MenuGrid({ menuItems, categories, loading, disabled }) {
 
         {/* Section heading */}
         <div className="px-4 pt-4 pb-2">
-          <h3 className="font-black text-brand-dark text-xl">Fresh from the oven.</h3>
+          <h3 className="font-black text-brand-dark text-xl">Fresh off the grill.</h3>
           <p className="text-sm text-brand-text-subtle mt-0.5">Made to order. Pick your favourites.</p>
         </div>
 

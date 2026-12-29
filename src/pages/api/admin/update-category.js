@@ -1,8 +1,9 @@
 // POST /api/admin/update-category
 // Updates a category's name, description, or image URL.
-// Service role required — categories have no write RLS.
+// Admin only. Service role required — categories have no write RLS.
 
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '../../../lib/server/session'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,6 +12,7 @@ const supabase = createClient(
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
+  if (!(await requireStaff(req, res, ['admin']))) return
 
   const { categoryId, image, name, description } = req.body ?? {}
   if (!categoryId) return res.status(400).json({ message: 'Missing categoryId' })

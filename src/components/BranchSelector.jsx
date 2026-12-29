@@ -29,9 +29,9 @@ export default function BranchSelector() {
               <X size={16} />
             </button>
           )}
-          <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-14 h-14 object-contain mx-auto mb-4" />
+          <img src="/logo.png" alt="New York Shawarma" className="w-14 h-14 object-contain mx-auto mb-4" />
           <h1 className="text-2xl font-extrabold text-brand-dark leading-tight">
-            {currentBranch ? 'Switch Branch' : 'Welcome to CapitalView Pizza!'}
+            {currentBranch ? 'Switch Branch' : 'Welcome to New York Shawarma!'}
           </h1>
           <p className="text-gray-500 text-sm mt-1">
             Select your nearest branch to see the menu and place your order.

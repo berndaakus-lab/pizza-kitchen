@@ -3,6 +3,8 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { sendSMS, toInternational } from '../../lib/sms'
+import { hashSecret } from '../../lib/server/secrets'
+import { allow, clientIp } from '../../lib/server/throttle'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,7 +13,7 @@ const supabase = createClient(
 
 function generatePassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return 'CVP-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  return 'NYS-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
 export default async function handler(req, res) {
@@ -20,7 +22,13 @@ export default async function handler(req, res) {
   const { phone } = req.body ?? {}
   if (!phone) return res.status(400).json({ message: 'Missing phone number.' })
 
-  const clean = phone.replace(/\s/g, '')
+  const clean = String(phone).replace(/\s/g, '')
+
+  // Each reset sends an SMS and replaces the password, so limit both per caller
+  // and per number. In memory: the limit is per running server instance.
+  if (!allow(`reset-ip|${clientIp(req)}`, 5) || !allow(`reset-phone|${clean}`, 2)) {
+    return res.status(429).json({ message: 'Too many reset requests. Wait 15 minutes and try again.' })
+  }
 
   // Look up customer
   const { data: customer } = await supabase
@@ -38,14 +46,14 @@ export default async function handler(req, res) {
 
   await supabase
     .from('customers')
-    .update({ password: newPassword })
+    .update({ password: await hashSecret(newPassword) })
     .eq('id', customer.id)
 
   const message =
-    `Hi ${customer.name}! Your CapitalView Pizza password has been reset.\n` +
+    `Hi ${String(customer.name).slice(0, 30)}! Your New York Shawarma password has been reset.\n` +
     `Username: ${customer.username ?? customer.phone}\n` +
     `New password: ${newPassword}\n` +
-    `Sign in at capitalviewpizza.com and change your password from your profile.`
+    `Sign in to the app and change your password from your profile.`
 
   await sendSMS({ to: toInternational(clean), message })
 

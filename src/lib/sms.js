@@ -1,7 +1,7 @@
-// ─── Nkomo SMS Gateway — CapitalView Pizza ────────────────────────
+// ─── Nkomo SMS Gateway — New York Shawarma ────────────────────────
 // Docs: https://nkomosms.com
 // API key is kept server-side in NKOMO_API_KEY
-// Sender ID set via NKOMO_SENDER_ID (e.g. "CVPizza") — max 11 chars, alphanumeric
+// Sender ID set via NKOMO_SENDER_ID (e.g. "NYShawarma") — max 11 chars, alphanumeric
 
 // Resolve which phone number to SMS for an order:
 // - Logged-in customer's account phone (may differ from MoMo used to pay)
@@ -21,7 +21,7 @@ export function toInternational(phone) {
 // ── Server-side: call Nkomo API directly (use in API routes only) ──
 export async function sendSMS({ to, message }) {
   const apiKey    = process.env.NKOMO_API_KEY
-  const senderId  = process.env.NKOMO_SENDER_ID || 'CVPizza'
+  const senderId  = process.env.NKOMO_SENDER_ID || 'NYShawarma'
   const recipient = toInternational(to)
 
   if (!apiKey) {
@@ -58,20 +58,6 @@ export async function sendSMS({ to, message }) {
   }
 }
 
-// ── Client-side: POST to our own /api/send-sms endpoint ──────
-// Use this in React components / admin page (keeps API key server-side)
-export async function sendSMSClient({ to, message }) {
-  try {
-    const res = await fetch('/api/send-sms', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ to, message }),
-    })
-    return res.ok
-  } catch {
-    return false
-  }
-}
 
 // ─── Message templates ────────────────────────────────────────
 
@@ -80,7 +66,7 @@ export function msgOrderConfirmed(order) {
     .map(i => `${i.quantity}x ${i.name}`)
     .join(', ')
   return (
-    `Hi ${order.customer_name}! ✅ Your order at CapitalView Pizza has been confirmed.\n` +
+    `Hi ${order.customer_name}! ✅ Your order at New York Shawarma has been confirmed.\n` +
     `Items: ${items}\n` +
     `Total: GH₵${Number(order.total_amount).toFixed(2)}\n` +
     `Delivery: ${order.delivery_location}\n` +
@@ -106,7 +92,7 @@ export function msgOwnerNewOrder(order, branch) {
 
 export function msgOrderPreparing(order) {
   return (
-    `Hi ${order.customer_name}! 👨‍🍳 Your CapitalView Pizza order is being prepared now.\n` +
+    `Hi ${order.customer_name}! 👨‍🍳 Your New York Shawarma order is being prepared now.\n` +
     `Order #${String(order.id).slice(-6).toUpperCase()} — GH₵${Number(order.total_amount).toFixed(2)}\n` +
     `We will let you know when it is ready!`
   )
@@ -114,7 +100,7 @@ export function msgOrderPreparing(order) {
 
 export function msgOrderReady(order) {
   return (
-    `Hi ${order.customer_name}! 🎉 Your CapitalView Pizza order is READY!\n` +
+    `Hi ${order.customer_name}! 🎉 Your New York Shawarma order is READY!\n` +
     `Order #${String(order.id).slice(-6).toUpperCase()}\n` +
     (order.delivery_location?.toLowerCase().includes('pick')
       ? `Please come pick up your food. See you soon! 😊`
@@ -128,9 +114,9 @@ export function msgOrderDelivered(order) {
     ? `${appUrl}/review?token=${order.review_token}`
     : null
   return (
-    `Hi ${order.customer_name}! ✅ Your CapitalView Pizza order has been delivered. Enjoy your meal!\n` +
+    `Hi ${order.customer_name}! ✅ Your New York Shawarma order has been delivered. Enjoy your meal!\n` +
     (reviewLink ? `Leave us a review (link expires in 24 hours): ${reviewLink}\n` : '') +
-    `Thank you for choosing CapitalView Pizza! 🍽️`
+    `Thank you for choosing New York Shawarma! 🍽️`
   )
 }
 
@@ -139,14 +125,14 @@ export { msgOrderDelivered as msgOrderDeliveredWithToken }
 
 export function msgOrderCancelled(order) {
   return (
-    `Hi ${order.customer_name}, your CapitalView Pizza order #${String(order.id).slice(-6).toUpperCase()} ` +
+    `Hi ${order.customer_name}, your New York Shawarma order #${String(order.id).slice(-6).toUpperCase()} ` +
     `has been cancelled. Please contact us if you have questions.`
   )
 }
 
 export function msgReadyReminder(order) {
   return (
-    `Hi ${order.customer_name}! ⏰ Your CapitalView Pizza order should be ready very soon.\n` +
+    `Hi ${order.customer_name}! ⏰ Your New York Shawarma order should be ready very soon.\n` +
     `Order #${String(order.id).slice(-6).toUpperCase()} — ${order.delivery_location}\n` +
     `We will send you another SMS once it is confirmed ready. Thank you for your patience!`
   )

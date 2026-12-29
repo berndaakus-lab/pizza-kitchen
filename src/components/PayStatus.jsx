@@ -3,7 +3,7 @@ import { CheckCircle2, UtensilsCrossed, Clock, Copy, Check, LogIn } from 'lucide
 import Link from 'next/link'
 import { useCustomerPush } from '../hooks/usePush'
 
-const REMINDER_KEY = 'cv_reminder'
+const REMINDER_KEY = 'nys_reminder'
 
 async function fireAutoReady(order) {
   try {
@@ -127,7 +127,7 @@ export default function PayStatus({ order, onDismiss }) {
                 <circle
                   cx="44" cy="44" r="38"
                   fill="none"
-                  stroke="#C41C1C"
+                  stroke="#C00408"
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={`${dash} ${circumference}`}

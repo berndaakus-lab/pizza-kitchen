@@ -8,13 +8,13 @@ export default function Document() {
         <link rel="manifest" href="/manifest.json" />
 
         {/* Theme colour — browser chrome on Android */}
-        <meta name="theme-color" content="#E85D04" />
+        <meta name="theme-color" content="#C00408" />
 
         {/* iOS / Safari "Add to Home Screen" support */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="CapitalView Pizza" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <meta name="apple-mobile-web-app-title" content="New York Shawarma" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         {/* iOS splash screens — covers common iPhone sizes */}
         <link rel="apple-touch-startup-image" href="/splash-2048.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" />
@@ -24,7 +24,7 @@ export default function Document() {
         <link rel="apple-touch-startup-image" href="/splash-750.png"  media="(device-width: 375px)  and (device-height: 667px)  and (-webkit-device-pixel-ratio: 2)" />
 
         {/* Windows tile */}
-        <meta name="msapplication-TileColor" content="#E85D04" />
+        <meta name="msapplication-TileColor" content="#C00408" />
         <meta name="msapplication-TileImage" content="/icon-192.png" />
 
         {/* Favicon fallback */}

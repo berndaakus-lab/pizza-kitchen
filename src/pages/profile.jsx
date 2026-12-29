@@ -5,6 +5,7 @@ import { ArrowLeft, Camera, Check, Loader2, Phone, User, ShoppingBag, LogOut, Ke
 import Link from 'next/link'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { api } from '../lib/apiClient'
 
 function Avatar({ src, name, size = 80 }) {
   const initials = name
@@ -25,7 +26,7 @@ function Avatar({ src, name, size = 80 }) {
   return (
     <div
       className="rounded-full flex items-center justify-center border-4 border-white shadow-md font-extrabold text-white text-2xl"
-      style={{ width: size, height: size, background: 'linear-gradient(135deg, #C41C1C, #8B1212)' }}
+      style={{ width: size, height: size, background: 'linear-gradient(135deg, #C00408, #860306)' }}
     >
       {initials}
     </div>
@@ -64,11 +65,12 @@ export default function ProfilePage() {
   }, [authLoading, isLoggedIn])
 
   async function loadOrderCount() {
-    const { count } = await supabase
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('momo_number', customer.phone)
-    setOrderCount(count ?? 0)
+    try {
+      const { count } = await api('/api/customer/orders', {}, customer.token)
+      setOrderCount(count ?? 0)
+    } catch (err) {
+      if (err.status === 401) signOut()
+    }
   }
 
   async function handleAvatarChange(e) {
@@ -142,7 +144,7 @@ export default function ProfilePage() {
   return (
     <>
       <Head>
-        <title>My Profile · CapitalView Pizza</title>
+        <title>My Profile · New York Shawarma</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
 

@@ -4,6 +4,7 @@
 // The caller is responsible for saving the URL to the menu_items row.
 
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '../../../lib/server/session'
 import formidable from 'formidable'
 import fs from 'fs'
 
@@ -16,6 +17,7 @@ const supabase = createClient(
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
+  if (!(await requireStaff(req, res, ['admin']))) return
 
   const form = formidable({ maxFileSize: 5 * 1024 * 1024 })
   let fields, files

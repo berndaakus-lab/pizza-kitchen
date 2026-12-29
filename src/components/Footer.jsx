@@ -22,9 +22,9 @@ export default function Footer() {
 
         {/* Logo + tagline */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-12 h-12 object-contain mb-1" />
-          <p className="font-extrabold text-lg leading-tight">CapitalView Pizza</p>
-          <p className="text-xs text-gray-400">Good food. Great company. Delivered.</p>
+          <img src="/logo.png" alt="New York Shawarma" className="w-12 h-12 object-contain mb-1" />
+          <p className="font-extrabold text-lg leading-tight">New York Shawarma</p>
+          <p className="text-xs text-gray-400">Taste the Difference!</p>
         </div>
 
         {/* Social icons */}
@@ -72,7 +72,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="flex flex-col items-center gap-1 text-center">
           <p className="text-xs text-gray-400">
-            &copy; {year} CapitalView Pizza. All rights reserved.
+            &copy; {year} New York Shawarma. All rights reserved.
           </p>
           <Link
             href="/admin"

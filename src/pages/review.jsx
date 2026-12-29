@@ -115,7 +115,7 @@ export default function ReviewPage() {
   if (state === 'done') {
     return (
       <>
-        <Head><title>Thank You · CapitalView Pizza</title></Head>
+        <Head><title>Thank You · New York Shawarma</title></Head>
         <Screen
           iconBg="bg-green-100"
           icon={<CheckCircle2 size={44} className="text-green-500" />}
@@ -134,7 +134,7 @@ export default function ReviewPage() {
   if (state === 'used') {
     return (
       <>
-        <Head><title>Already Reviewed · CapitalView Pizza</title></Head>
+        <Head><title>Already Reviewed · New York Shawarma</title></Head>
         <Screen
           iconBg="bg-yellow-100"
           icon={<CheckCircle2 size={44} className="text-yellow-500" />}
@@ -153,7 +153,7 @@ export default function ReviewPage() {
   if (state === 'expired') {
     return (
       <>
-        <Head><title>Link Expired · CapitalView Pizza</title></Head>
+        <Head><title>Link Expired · New York Shawarma</title></Head>
         <Screen
           iconBg="bg-gray-100"
           icon={<Clock size={44} className="text-gray-400" />}
@@ -161,7 +161,7 @@ export default function ReviewPage() {
           body="This review link has expired (valid for 24 hours after delivery). Review links are sent by SMS when your order is delivered."
           action={
             <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
-              Go to CapitalView Pizza
+              Go to New York Shawarma
             </Link>
           }
         />
@@ -172,7 +172,7 @@ export default function ReviewPage() {
   if (state === 'invalid') {
     return (
       <>
-        <Head><title>Invalid Link · CapitalView Pizza</title></Head>
+        <Head><title>Invalid Link · New York Shawarma</title></Head>
         <Screen
           iconBg="bg-red-100"
           icon={<XCircle size={44} className="text-red-400" />}
@@ -180,7 +180,7 @@ export default function ReviewPage() {
           body="This review link is not valid. You'll receive a unique link by SMS after your order is delivered."
           action={
             <Link href="/" className="block w-full bg-brand-primary text-white font-extrabold rounded-2xl py-4 text-base active:bg-brand-dark transition-colors">
-              Go to CapitalView Pizza
+              Go to New York Shawarma
             </Link>
           }
         />
@@ -193,8 +193,8 @@ export default function ReviewPage() {
   return (
     <>
       <Head>
-        <title>Leave a Review · CapitalView Pizza</title>
-        <meta name="description" content="How was your CapitalView Pizza experience?" />
+        <title>Leave a Review · New York Shawarma</title>
+        <meta name="description" content="How was your New York Shawarma experience?" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
@@ -205,7 +205,7 @@ export default function ReviewPage() {
               <ArrowLeft size={18} />
             </Link>
             <div>
-              <p className="font-extrabold text-brand-dark text-base leading-tight">CapitalView Pizza</p>
+              <p className="font-extrabold text-brand-dark text-base leading-tight">New York Shawarma</p>
               <p className="text-[10px] text-gray-400">Share your experience</p>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function ReviewPage() {
 
         <div className="max-w-lg mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-16 h-16 object-contain mx-auto mb-4" />
+            <img src="/logo.png" alt="New York Shawarma" className="w-16 h-16 object-contain mx-auto mb-4" />
             <h1 className="text-2xl font-extrabold text-brand-dark mb-1">How was your meal? 😋</h1>
             {name && <p className="text-gray-500 text-sm">Hi {name}! We'd love to hear from you.</p>}
           </div>
