@@ -56,7 +56,7 @@ function PreparingCountdown({ order }) {
           <circle cx="24" cy="24" r="20" fill="none" stroke="#F2EBE3" strokeWidth="4" />
           <circle
             cx="24" cy="24" r="20"
-            fill="none" stroke="#C41C1C" strokeWidth="4" strokeLinecap="round"
+            fill="none" stroke="#C00408" strokeWidth="4" strokeLinecap="round"
             strokeDasharray={`${dash} ${circ}`}
             style={{ transition: 'stroke-dasharray 1s linear' }}
           />
@@ -200,7 +200,7 @@ export default function OrdersPage() {
   return (
     <>
       <Head>
-        <title>My Orders · CapitalView Pizza</title>
+        <title>My Orders · New York Shawarma</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
 

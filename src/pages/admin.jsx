@@ -140,9 +140,9 @@ function LoginScreen({ onLogin }) {
   return (
     <div className="min-h-screen bg-brand-cream flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl p-8 w-full max-w-xs shadow-xl text-center">
-        <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-14 h-14 object-contain mx-auto mb-4" />
+        <img src="/logo.png" alt="New York Shawarma" className="w-14 h-14 object-contain mx-auto mb-4" />
         <h1 className="text-xl font-extrabold text-brand-dark mb-1">Kitchen Staff Login</h1>
-        <p className="text-xs text-gray-400 mb-6">CapitalView Pizza · Staff &amp; Admin</p>
+        <p className="text-xs text-gray-400 mb-6">New York Shawarma · Staff &amp; Admin</p>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
@@ -707,7 +707,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-brand-cream border border-brand-muted flex items-center justify-center">
                 {form.image
                   ? <img src={form.image} alt="preview" className="w-full h-full object-cover" />
-                  : <span className="text-2xl">🍕</span>
+                  : <span className="text-2xl">🌯</span>
                 }
               </div>
               <div className="flex-1 space-y-1.5">
@@ -982,7 +982,7 @@ export default function AdminPage() {
     if (type === 'day') {
       const rows = ordersToRows(orders, branchLabel)
       if (!rows.length) { alert('No orders for this day.'); setExporting(false); return }
-      downloadExcel(rows, `CV_Orders_${selectedDate}.xlsx`)
+      downloadExcel(rows, `NYS_Orders_${selectedDate}.xlsx`)
 
     } else if (type === 'month') {
       const [y, m] = selectedDate.split('-')
@@ -990,7 +990,7 @@ export default function AdminPage() {
       const data = await fetchRange(`${y}-${m}-01T00:00:00Z`, `${y}-${m}-${String(lastDay).padStart(2,'0')}T23:59:59Z`)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders for this month.'); setExporting(false); return }
-      downloadExcel(rows, `CV_Orders_${y}-${m}.xlsx`)
+      downloadExcel(rows, `NYS_Orders_${y}-${m}.xlsx`)
 
     } else if (type === 'range') {
       if (!exportFrom || !exportTo) { alert('Please select both a start and end date.'); setExporting(false); return }
@@ -998,13 +998,13 @@ export default function AdminPage() {
       const data = await fetchRange(`${exportFrom}T00:00:00Z`, `${exportTo}T23:59:59Z`)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders in this date range.'); setExporting(false); return }
-      downloadExcel(rows, `CV_Orders_${exportFrom}_to_${exportTo}.xlsx`)
+      downloadExcel(rows, `NYS_Orders_${exportFrom}_to_${exportTo}.xlsx`)
 
     } else if (type === 'all') {
       const data = await fetchRange(null, null)
       const rows = ordersToRows(data, branchLabel)
       if (!rows.length) { alert('No orders found.'); setExporting(false); return }
-      downloadExcel(rows, `CV_Orders_ALL.xlsx`)
+      downloadExcel(rows, `NYS_Orders_ALL.xlsx`)
     }
 
     setExporting(false)
@@ -1361,7 +1361,7 @@ export default function AdminPage() {
   return (
     <>
       <Head>
-        <title>Admin · CapitalView Pizza</title>
+        <title>Admin · New York Shawarma</title>
         <meta name="robots" content="noindex,nofollow" />
       </Head>
 
@@ -1371,7 +1371,7 @@ export default function AdminPage() {
           <div className="max-w-[1400px] mx-auto flex items-center justify-between px-4 h-[60px]">
             <div>
               <p className="font-extrabold text-brand-dark leading-tight">Kitchen Admin</p>
-              <p className="text-[11px] text-gray-400">CapitalView Pizza · Owner Dashboard</p>
+              <p className="text-[11px] text-gray-400">New York Shawarma · Owner Dashboard</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1799,7 +1799,7 @@ export default function AdminPage() {
                         className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors
                           ${menuBranch === b.id ? 'bg-brand-dark text-white' : 'bg-white border border-gray-200 text-gray-600'}`}
                       >
-                        {b.name.replace('CapitalView Pizza —', '')}
+                        {b.name.replace('New York Shawarma —', '')}
                       </button>
                     ))}
                   </div>
@@ -2008,7 +2008,7 @@ export default function AdminPage() {
                           <p className="text-xs text-gray-400">
                             @{member.username}
                             {member.branches?.name && (
-                              <> · <span className="text-brand-primary">{member.branches.name.replace('CapitalView Pizza —', '')}</span></>
+                              <> · <span className="text-brand-primary">{member.branches.name.replace('New York Shawarma —', '')}</span></>
                             )}
                           </p>
                         </div>
@@ -2258,7 +2258,7 @@ export default function AdminPage() {
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Branch Name *</label>
                     <input value={branchForm.name ?? ''} onChange={e => setBranchForm(p => ({ ...p, name: e.target.value }))}
-                      placeholder="e.g. CapitalView Pizza —Accra Central"
+                      placeholder="e.g. New York Shawarma —Accra Central"
                       className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
                   </div>
 
@@ -2267,7 +2267,7 @@ export default function AdminPage() {
                     <input value={branchForm.slug ?? ''} onChange={e => setBranchForm(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s/g, '-') }))}
                       placeholder="e.g. accra-central"
                       className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary transition-colors" />
-                    <p className="text-[11px] text-gray-400 mt-1">Used in the URL: capitalviewpizza.com?branch=<b>{branchForm.slug || 'slug'}</b></p>
+                    <p className="text-[11px] text-gray-400 mt-1">Used in the URL: your-site.com?branch=<b>{branchForm.slug || 'slug'}</b></p>
                   </div>
 
                   <div>

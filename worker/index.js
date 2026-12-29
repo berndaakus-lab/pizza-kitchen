@@ -3,11 +3,11 @@
 self.addEventListener('push', event => {
   const data = event.data?.json() ?? {}
   event.waitUntil(
-    self.registration.showNotification(data.title ?? 'CapitalView Pizza', {
+    self.registration.showNotification(data.title ?? 'New York Shawarma', {
       body:  data.body  ?? '',
       icon:  '/icon-192.png',
-      badge: '/icon-192.png',
-      tag:   data.tag  ?? 'cv-notification',
+      badge: '/badge-96.png',
+      tag:   data.tag  ?? 'nys-notification',
       data:  { url: data.url ?? '/' },
     })
   )

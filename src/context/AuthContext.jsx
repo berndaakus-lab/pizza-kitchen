@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
-const SESSION_KEY = 'cv_customer'
+const SESSION_KEY = 'nys_customer'
 
 function validatePhone(phone) {
   return /^0[2-5][0-9]{8}$/.test(phone.replace(/\s/g, ''))
@@ -15,7 +15,7 @@ function generateUsername(name, phone) {
 
 function generatePassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return 'CVP-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  return 'NYS-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
 export function AuthProvider({ children }) {

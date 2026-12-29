@@ -4,7 +4,7 @@
 export default async function handler(req, res) {
   const to      = req.query.to
   const apiKey  = process.env.NKOMO_API_KEY
-  const sender  = process.env.NKOMO_SENDER_ID || 'CVPizza'
+  const sender  = process.env.NKOMO_SENDER_ID || 'NYShawarma'
 
   // Show env var status without exposing the actual key
   const envCheck = {
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
 
   const body = {
     sender_id: sender,
-    message:   'CapitalView Pizza test SMS - if you see this it is working!',
+    message:   'New York Shawarma test SMS - if you see this it is working!',
     recipient: intl,
   }
 

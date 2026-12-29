@@ -48,9 +48,9 @@ function LoginScreen({ onLogin }) {
   return (
     <div className="min-h-screen bg-brand-cream flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl p-8 w-full max-w-xs shadow-xl text-center">
-        <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-14 h-14 object-contain mx-auto mb-4" />
+        <img src="/logo.png" alt="New York Shawarma" className="w-14 h-14 object-contain mx-auto mb-4" />
         <h1 className="text-xl font-extrabold text-brand-dark mb-1">Delivery Login</h1>
-        <p className="text-xs text-gray-400 mb-6">CapitalView Pizza · Delivery</p>
+        <p className="text-xs text-gray-400 mb-6">New York Shawarma · Delivery</p>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
@@ -254,7 +254,7 @@ export default function DeliveryPage() {
   return (
     <>
       <Head>
-        <title>Delivery · CapitalView Pizza</title>
+        <title>Delivery · New York Shawarma</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 

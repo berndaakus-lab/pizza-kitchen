@@ -25,7 +25,7 @@ function Avatar({ src, name, size = 80 }) {
   return (
     <div
       className="rounded-full flex items-center justify-center border-4 border-white shadow-md font-extrabold text-white text-2xl"
-      style={{ width: size, height: size, background: 'linear-gradient(135deg, #C41C1C, #8B1212)' }}
+      style={{ width: size, height: size, background: 'linear-gradient(135deg, #C00408, #860306)' }}
     >
       {initials}
     </div>
@@ -142,7 +142,7 @@ export default function ProfilePage() {
   return (
     <>
       <Head>
-        <title>My Profile · CapitalView Pizza</title>
+        <title>My Profile · New York Shawarma</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
 

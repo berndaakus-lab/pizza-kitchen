@@ -99,10 +99,10 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>{currentBranch ? `${currentBranch.name} · CapitalView Pizza` : 'CapitalView Pizza'}</title>
-        <meta name="description" content="Fresh pizza, fast delivered. Order in 3 taps." />
+        <title>{currentBranch ? `${currentBranch.name} · New York Shawarma` : 'New York Shawarma'}</title>
+        <meta name="description" content="Shawarma and loaded fries. Order in 3 taps." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#C41C1C" />
+        <meta name="theme-color" content="#C00408" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -113,9 +113,9 @@ export default function Home() {
           <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-[60px]">
             {/* Logo + name */}
             <div className="flex items-center gap-2.5">
-              <img src="/CapitalViewlogo.png" alt="CapitalView Pizza" className="w-9 h-9 object-contain flex-shrink-0" />
+              <img src="/logo.png" alt="New York Shawarma" className="w-9 h-9 object-contain flex-shrink-0" />
               <div>
-                <p className="font-extrabold text-white text-[15px] leading-tight">CapitalView Pizza</p>
+                <p className="font-extrabold text-white text-[15px] leading-tight">New York Shawarma</p>
                 {currentBranch && branches.length > 1 && (
                   <button
                     onClick={switchBranch}
@@ -194,7 +194,7 @@ export default function Home() {
         {/* Hero banner */}
         <div className="max-w-lg mx-auto px-4 pt-4 pb-2">
           <div className="relative overflow-hidden rounded-[20px] min-h-[140px]"
-            style={{ background: 'linear-gradient(135deg, #C41C1C 0%, #8B1212 100%)' }}>
+            style={{ background: 'linear-gradient(135deg, #C00408 0%, #860306 100%)' }}>
             {/* Decorative food photo tint overlay */}
             <div className="absolute inset-0 opacity-20"
               style={{ background: 'radial-gradient(ellipse at 80% 50%, #F5C800 0%, transparent 70%)' }} />
@@ -212,7 +212,7 @@ export default function Home() {
                 </span>
               )}
               <h1 className="text-[26px] font-black leading-[1.1] text-white">
-                Fresh Pizza,<br />Fast Delivered
+                Taste the<br />Difference!
               </h1>
               {currentBranch?.address && (
                 <p className="text-[12px] text-white/70 mt-2 flex items-center gap-1">

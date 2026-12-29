@@ -21,13 +21,13 @@ function msgAutoReady(order) {
 
   if (isPickup(order.delivery_location)) {
     return (
-      `Hi ${name}! 🎉 Your CapitalView Pizza order ${orderId} is ready for pickup!\n` +
-      `Please come collect your food. Thank you for choosing CapitalView Pizza! 🍽️`
+      `Hi ${name}! 🎉 Your New York Shawarma order ${orderId} is ready for pickup!\n` +
+      `Please come collect your food. Thank you for choosing New York Shawarma! 🍽️`
     )
   }
 
   return (
-    `Hi ${name}! 🛵 Your CapitalView Pizza order ${orderId} is ready and on its way to ${order.delivery_location}!\n` +
+    `Hi ${name}! 🛵 Your New York Shawarma order ${orderId} is ready and on its way to ${order.delivery_location}!\n` +
     `Please be available to receive your delivery. Enjoy your meal! 🍽️`
   )
 }

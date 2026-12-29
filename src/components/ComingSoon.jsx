@@ -54,7 +54,7 @@ function CountdownBox({ label, value }) {
 }
 
 // Floating food emoji particles
-const EMOJIS = ['🍗', '🍛', '🥘', '🍱', '🫕', '🌶️', '🍖', '🥗']
+const EMOJIS = ['🌯', '🍟', '🧀', '🥙', '🌶️', '🍅', '🥬', '🍗']
 
 function Particle({ emoji, style }) {
   return (
@@ -126,7 +126,7 @@ export default function ComingSoon() {
       <div
         className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4"
         style={{
-          background: 'linear-gradient(135deg, #2a1200 0%, #4a1e00 35%, #663300 65%, #3d1800 100%)',
+          background: 'linear-gradient(135deg, #5a0204 0%, #8f0306 35%, #C00408 65%, #6e0205 100%)',
         }}
       >
         {/* Floating particles */}
@@ -151,7 +151,7 @@ export default function ComingSoon() {
               className="w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center text-5xl md:text-6xl shadow-2xl"
               style={{ background: 'linear-gradient(145deg, #ff9900, #cc5500)' }}
             >
-              🍽️
+              🌯
             </div>
             {/* pulse rings */}
             {[0, 0.4, 0.8].map((delay, i) => (
@@ -169,14 +169,14 @@ export default function ComingSoon() {
           <h1
             className="text-5xl md:text-7xl font-black tracking-tight mb-1 fade-up fade-up-1 shimmer-text"
           >
-            CapitalView Pizza
+            New York Shawarma
           </h1>
 
           <p
             className="text-base md:text-lg font-medium mb-2 fade-up fade-up-2"
             style={{ color: 'rgba(255,200,130,0.85)' }}
           >
-            Authentic flavours. Fresh every day.
+            Shawarma &amp; Loaded Fries. Taste the Difference!
           </p>
 
           {/* Divider */}
@@ -207,20 +207,15 @@ export default function ComingSoon() {
             <CountdownBox label="Seconds" value={seconds} />
           </div>
 
-          {/* Social / contact nudge */}
-          <p
-            className="text-sm fade-up fade-up-5"
-            style={{ color: 'rgba(255,200,130,0.6)' }}
-          >
-            Questions? Reach us on 059 240 0967 or at{' '}
-            <a
-              href="mailto:info@capitalviewpizza.com"
-              className="underline underline-offset-2 hover:text-orange-300 transition-colors"
-              style={{ color: 'rgba(255,200,130,0.9)' }}
+          {/* Contact nudge — set NEXT_PUBLIC_CONTACT_PHONE to show it */}
+          {process.env.NEXT_PUBLIC_CONTACT_PHONE && (
+            <p
+              className="text-sm fade-up fade-up-5"
+              style={{ color: 'rgba(255,200,130,0.6)' }}
             >
-              info@capitalviewpizza.com
-            </a>
-          </p>
+              Questions? Reach us on {process.env.NEXT_PUBLIC_CONTACT_PHONE}
+            </p>
+          )}
         </div>
 
         {/* Bottom watermark */}
@@ -228,7 +223,7 @@ export default function ComingSoon() {
           className="absolute bottom-4 text-xs fade-up fade-up-5"
           style={{ color: 'rgba(255,200,130,0.3)' }}
         >
-          © {new Date().getFullYear()} CapitalView Pizza. All rights reserved.
+          © {new Date().getFullYear()} New York Shawarma. All rights reserved.
         </p>
       </div>
     </>

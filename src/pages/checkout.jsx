@@ -228,8 +228,8 @@ export default function Checkout() {
   return (
     <>
       <Head>
-        <title>Your Order · CapitalView Pizza</title>
-        <meta name="theme-color" content="#C41C1C" />
+        <title>Your Order · New York Shawarma</title>
+        <meta name="theme-color" content="#C00408" />
       </Head>
 
       <div className="min-h-screen bg-brand-surface flex flex-col">

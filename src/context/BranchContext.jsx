@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 
 const BranchContext = createContext(null)
 
-const STORAGE_KEY = 'cv_branch_slug'
+const STORAGE_KEY = 'nys_branch_slug'
 
 export function BranchProvider({ children }) {
   const [branches,       setBranches]       = useState([])

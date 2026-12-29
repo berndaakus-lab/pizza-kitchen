@@ -25,8 +25,8 @@ export default async function handler(req, res) {
 
   const network    = detectNetwork(cleanPhone)
   const pesewas    = toPaystackAmount(amount)
-  const reference  = `CVP-${orderId}-${Date.now()}`
-  const email      = `${cleanPhone}@capitalviewpizza.com` // Paystack requires email
+  const reference  = `NYS-${orderId}-${Date.now()}`
+  const email      = `${cleanPhone}@${process.env.PAYSTACK_EMAIL_DOMAIN || 'newyorkshawarma.example.com'}` // Paystack requires email
 
   try {
     const paystackRes = await axios.post(
