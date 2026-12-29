@@ -65,7 +65,7 @@ export default function AuthModal({ onClose }) {
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ phone: fpPhone.replace(/\s/g, '') }),
       })
-      if (!res.ok) throw new Error('Something went wrong.')
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Something went wrong.')
       setFpDone(true)
     } catch (err) {
       setFpError(err.message)

@@ -2,6 +2,7 @@
 // Call useAdminPush() in admin, useCustomerPush(orderId) after order placed.
 
 import { useEffect } from 'react'
+import { api, staffApi } from '../lib/apiClient'
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
 
@@ -29,11 +30,8 @@ async function subscribe(role, orderId) {
       })
     }
 
-    await fetch('/api/push/subscribe', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ subscription: sub.toJSON(), role, orderId }),
-    })
+    const send = role === 'admin' ? staffApi : api
+    await send('/api/push/subscribe', { subscription: sub.toJSON(), role, orderId })
   } catch (err) {
     console.warn('[usePush] subscription failed:', err.message)
   }

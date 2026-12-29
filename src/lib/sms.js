@@ -58,20 +58,6 @@ export async function sendSMS({ to, message }) {
   }
 }
 
-// ── Client-side: POST to our own /api/send-sms endpoint ──────
-// Use this in React components / admin page (keeps API key server-side)
-export async function sendSMSClient({ to, message }) {
-  try {
-    const res = await fetch('/api/send-sms', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ to, message }),
-    })
-    return res.ok
-  } catch {
-    return false
-  }
-}
 
 // ─── Message templates ────────────────────────────────────────
 

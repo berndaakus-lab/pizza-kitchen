@@ -1,32 +1,35 @@
 import axios from 'axios'
-import { createClient } from '@supabase/supabase-js'
+import { db } from '../../lib/server/db'
+import { readToken } from '../../lib/server/session'
 import { toPaystackAmount, detectNetwork } from '../../api/paystack'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-)
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Method not allowed' })
   }
 
-  const { orderId, phone, amount, customerName } = req.body
+  // Only whoever placed the order can pay for it. Phone, amount and name all
+  // come from the stored order.
+  const claims = readToken('order', req.body?.orderToken)
+  if (!claims) return res.status(401).json({ message: 'Invalid order. Please try again.' })
+  const orderId = claims.oid
 
-  if (!orderId || !phone || !amount || !customerName) {
-    return res.status(400).json({ message: 'Missing required fields.' })
-  }
+  // Claim the order: one charge per order, with the reference saved before
+  // Paystack can report back on it.
+  const reference = `NYS-${orderId}-${Date.now()}`
+  const { data: claimed, error: claimErr } = await db
+    .from('orders')
+    .update({ paystack_reference: reference, status: 'awaiting_payment' })
+    .eq('id', orderId)
+    .eq('status', 'pending')
+    .select('momo_number, total_amount, customer_name')
+  if (claimErr) return res.status(500).json({ message: 'Could not start payment. Please try again.' })
+  if (!claimed.length) return res.status(409).json({ message: 'Payment already started for this order.' })
 
-  const cleanPhone = phone.replace(/\s/g, '')
-  if (cleanPhone.length !== 10) {
-    return res.status(400).json({ message: 'Invalid phone number.' })
-  }
-
-  const network    = detectNetwork(cleanPhone)
-  const pesewas    = toPaystackAmount(amount)
-  const reference  = `NYS-${orderId}-${Date.now()}`
-  const email      = `${cleanPhone}@${process.env.PAYSTACK_EMAIL_DOMAIN || 'newyorkshawarma.example.com'}` // Paystack requires email
+  const { momo_number: cleanPhone, total_amount: amount, customer_name: customerName } = claimed[0]
+  const network = detectNetwork(cleanPhone)
+  const pesewas = toPaystackAmount(amount)
+  const email   = `${cleanPhone}@${process.env.PAYSTACK_EMAIL_DOMAIN || 'newyorkshawarma.example.com'}` // Paystack requires email
 
   try {
     const paystackRes = await axios.post(
@@ -62,12 +65,6 @@ export default async function handler(req, res) {
       throw new Error(data.message || 'Paystack charge initiation failed.')
     }
 
-    // Update order with Paystack reference
-    await supabase
-      .from('orders')
-      .update({ paystack_reference: reference, status: 'awaiting_payment' })
-      .eq('id', orderId)
-
     const chargeStatus = data.data?.status
     const requiresOtp  = chargeStatus === 'send_otp'
 
@@ -81,10 +78,7 @@ export default async function handler(req, res) {
     const msg = err.response?.data?.message || err.message || 'Payment initiation failed.'
     console.error('[initiate-payment]', msg)
 
-    await supabase
-      .from('orders')
-      .update({ status: 'failed' })
-      .eq('id', orderId)
+    await db.from('orders').update({ status: 'failed' }).eq('id', orderId).eq('status', 'awaiting_payment')
 
     return res.status(500).json({ message: msg })
   }

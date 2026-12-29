@@ -5,7 +5,7 @@ import { ArrowLeft, ChevronDown, Loader2, Minus, Plus, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useBranch } from '../context/BranchContext'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
+import { api } from '../lib/apiClient'
 import PayStatus from '../components/PayStatus'
 
 function formatGHS(amount) {
@@ -68,55 +68,46 @@ export default function Checkout() {
 
     try {
       const contactPhone = customer?.phone ?? phone
-      const waitMins = Math.max(...items.map(i => i.wait_time_minutes ?? 30))
 
-      const { data: order, error: dbErr } = await supabase
-        .from('orders')
-        .insert({
-          customer_name:     name.trim(),
-          delivery_location: gpsLink ? `${location}\n${gpsLink}` : location,
-          momo_number:       phone,
-          contact_phone:     contactPhone,
-          items,
-          total_amount:      totalAmount,
-          status:            'pending',
-          branch_id:         currentBranch?.id ?? null,
-          notes:             notes.trim() || null,
-          wait_time_minutes: waitMins,
-        })
-        .select()
-        .single()
-
-      if (dbErr) throw new Error(dbErr.message)
+      const { order, orderToken } = await api('/api/orders/create', {
+        customer_name:     name.trim(),
+        delivery_location: gpsLink ? `${location}\n${gpsLink}` : location,
+        momo_number:       phone,
+        contact_phone:     contactPhone,
+        items,
+        total_amount:      totalAmount,
+        branch_id:         currentBranch?.id ?? null,
+        notes:             notes.trim() || null,
+      })
 
       const res = await fetch('/api/initiate-payment', {
-        method: 'POST',
+        method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId: order.id, phone, amount: totalAmount, customerName: name.trim() }),
+        body:    JSON.stringify({ orderToken }),
       })
+
       const result = await res.json()
       if (!res.ok) throw new Error(result.message || 'Payment initiation failed.')
 
       if (result.requiresOtp) {
         setLoading(false)
-        setOtpState({ reference: result.reference, orderId: order.id })
+        setOtpState({ reference: result.reference, orderId: order.id, orderToken })
         return
       }
 
-      pollOrderStatus(order.id, result.reference)
+      pollOrderStatus(order.id, result.reference, orderToken)
     } catch (err) {
       setToastError(err.message)
       setLoading(false)
     }
   }
 
-  function pollOrderStatus(orderId, reference) {
+  function pollOrderStatus(orderId, reference, orderToken) {
     let resolved = false
 
     async function handleSuccess(orderData) {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       clearTimeout(timeoutId)
       setLoading(false)
       const accountInfo = await silentSignIn(orderData.customer_name, orderData.momo_number)
@@ -127,7 +118,6 @@ export default function Checkout() {
     function handleFailed(reason) {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       clearTimeout(timeoutId)
       setLoading(false)
       const r = (reason ?? '').toLowerCase()
@@ -143,18 +133,6 @@ export default function Checkout() {
       setToastError(msg)
     }
 
-    const channel = supabase
-      .channel(`order-${orderId}`)
-      .on('postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
-        payload => {
-          const status = payload.new.status
-          if (status === 'paid')   handleSuccess(payload.new)
-          if (status === 'failed') handleFailed()
-        }
-      )
-      .subscribe()
-
     let pollCount = 0
     async function doPoll() {
       if (resolved || !reference) return
@@ -163,7 +141,7 @@ export default function Checkout() {
         const res = await fetch(`/api/verify-payment?reference=${reference}&orderId=${orderId}`)
         const data = await res.json()
         if (data.status === 'paid') {
-          const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single()
+          const { order } = await api('/api/orders/get', { orderToken })
           handleSuccess(order)
         } else if (data.status === 'failed') {
           handleFailed(data.reason)
@@ -179,7 +157,6 @@ export default function Checkout() {
     const timeoutId = setTimeout(() => {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       setLoading(false)
       setToastError('Payment timed out. Check your phone and try again.')
     }, 180_000)
@@ -217,7 +194,7 @@ export default function Checkout() {
       setOtpState(null)
       setOtp('')
       setLoading(true)
-      pollOrderStatus(otpState.orderId, otpState.reference)
+      pollOrderStatus(otpState.orderId, otpState.reference, otpState.orderToken)
     } catch (err) {
       setToastError(err.message)
     } finally {

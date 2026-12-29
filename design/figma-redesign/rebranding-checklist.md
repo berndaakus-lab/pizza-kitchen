@@ -41,8 +41,8 @@ Create a new `.env.local` file. Do NOT copy from UGs Kitchen. Set each variable:
 - [ ] `NEXT_PUBLIC_SUPABASE_URL` — new Supabase project URL
 - [ ] `NEXT_PUBLIC_SUPABASE_ANON_KEY` — new Supabase anon key
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` — new Supabase service role key
-- [ ] `NEXT_PUBLIC_ADMIN_USERNAME` — new admin username
-- [ ] `NEXT_PUBLIC_ADMIN_PIN` — new admin PIN (do NOT reuse UGs Kitchen PIN)
+- [ ] `ADMIN_USERNAME` — new admin username
+- [ ] `ADMIN_PIN` — new admin PIN (do NOT reuse UGs Kitchen PIN)
 - [ ] `PAYSTACK_SECRET_KEY` — new client's Paystack secret key
 - [ ] `PAYSTACK_WEBHOOK_SECRET` — new client's Paystack webhook secret
 - [ ] `NEXT_PUBLIC_VAPID_PUBLIC_KEY` — newly generated VAPID public key
@@ -129,7 +129,7 @@ After connecting to the new Supabase project:
 - [ ] Create initial menu categories (Pizza, Burgers, Drinks, etc.)
 - [ ] Add at least a few menu items per category with images and prices
 - [ ] Create initial staff account(s) for the restaurant team
-- [ ] Confirm admin login works with new `NEXT_PUBLIC_ADMIN_USERNAME` and `NEXT_PUBLIC_ADMIN_PIN`
+- [ ] Confirm admin login works with new `ADMIN_USERNAME` and `ADMIN_PIN`
 
 ---
 

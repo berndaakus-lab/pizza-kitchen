@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { useState, useEffect, useCallback } from 'react'
-import { supabase } from '../lib/supabase'
+import { api, staffApi, setStaffSession, setStaffSessionExpiry } from '../lib/apiClient'
 import { MapPin, CheckCircle2, RefreshCw, LogOut, Package } from 'lucide-react'
 import { useAdminPush } from '../hooks/usePush'
 
@@ -29,20 +29,15 @@ function LoginScreen({ onLogin }) {
     setError('')
     setLoading(true)
 
-    const u = username.trim().toLowerCase()
-    const { data, error: dbErr } = await supabase
-      .from('staff')
-      .select('id, name, pin, role, is_active, branch_id')
-      .eq('username', u)
-      .single()
-
-    setLoading(false)
-
-    if (dbErr || !data) { setError('Account not found.'); setPin(''); return }
-    if (!data.is_active) { setError('Account is disabled.'); setPin(''); return }
-    if (data.pin !== pin) { setError('Wrong PIN.'); setPin(''); return }
-
-    onLogin({ id: data.id, role: data.role, name: data.name, branch_id: data.branch_id ?? null })
+    try {
+      const { token, user } = await api('/api/auth/staff-login', { username, pin })
+      setStaffSession(token)
+      onLogin(user)
+    } catch (err) {
+      setError(err.message)
+      setPin('')
+      setLoading(false)
+    }
   }
 
   return (
@@ -196,45 +191,39 @@ export default function DeliveryPage() {
 
   useAdminPush(!!currentUser)
 
+  const logout = useCallback(() => {
+    setStaffSession(null)
+    setCurrentUser(null)
+    setOrders([])
+    setLoading(true)
+  }, [])
+
   const fetchOrders = useCallback(async () => {
-    // Always today in GMT — clears at midnight GMT
-    const todayGMT = new Date().toISOString().split('T')[0]
-    const { data } = await supabase
-      .from('orders')
-      .select('id, customer_name, delivery_location, items, total_amount, notes, status, created_at')
-      .in('status', DELIVERY_STATUSES)
-      .gte('created_at', `${todayGMT}T00:00:00Z`)
-      .lte('created_at', `${todayGMT}T23:59:59Z`)
-      .order('created_at', { ascending: true })
-    setOrders(data ?? [])
-    setLoading(false)
+    try {
+      // The server returns today's (GMT) orders only, newest first
+      const data = await staffApi('/api/admin/orders')
+      setOrders(data.orders.filter(o => DELIVERY_STATUSES.includes(o.status)).reverse())
+      setLoading(false)
+    } catch (err) {
+      console.error('[delivery] could not load orders:', err.message)
+    }
   }, [])
 
   useEffect(() => {
     if (!currentUser) return
+    setStaffSessionExpiry(logout)
     fetchOrders()
-
-    // Real-time: any order change refreshes the list
-    const channel = supabase
-      .channel('delivery-orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, fetchOrders)
-      .subscribe()
-
-    return () => supabase.removeChannel(channel)
-  }, [currentUser, fetchOrders])
+    const id = setInterval(fetchOrders, 10000)
+    return () => clearInterval(id)
+  }, [currentUser, fetchOrders, logout])
 
   async function handleDeliver(orderId) {
     setDelivering(orderId)
-    await fetch('/api/admin/update-order', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({
-        orderId,
-        status:          'delivered',
-        delivered_by:    currentUser.name,
-        delivered_by_id: currentUser.id,
-      }),
-    })
+    try {
+      await staffApi('/api/admin/update-order', { orderId, status: 'delivered' })
+    } catch (err) {
+      alert(err.message)
+    }
     setDelivering(null)
     fetchOrders()
   }
@@ -273,7 +262,7 @@ export default function DeliveryPage() {
               <RefreshCw size={16} className={`text-gray-500 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
             <button
-              onClick={() => setCurrentUser(null)}
+              onClick={logout}
               className="w-9 h-9 rounded-xl bg-brand-cream flex items-center justify-center active:bg-gray-200"
             >
               <LogOut size={16} className="text-gray-500" />

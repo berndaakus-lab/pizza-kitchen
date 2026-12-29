@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import { supabase } from '../lib/supabase'
+import { api, staffApi, setStaffSession, setStaffSessionExpiry } from '../lib/apiClient'
 import { useAdminPush } from '../hooks/usePush'
 import {
   ShoppingBag, Clock, XCircle,
@@ -80,6 +81,16 @@ function downloadExcel(rows, filename) {
   XLSX.writeFile(wb, filename)
 }
 
+// Admin-only create/update/delete, via the server
+function manage(resource, action, id, values) {
+  return staffApi('/api/admin/manage', { resource, action, id, values })
+}
+
+// For one-click actions that have no form to show an error in
+function manageOrAlert(...args) {
+  return manage(...args).catch(err => alert(err.message))
+}
+
 // ── Login Screen ──────────────────────────────────────────────
 function LoginScreen({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -92,49 +103,15 @@ function LoginScreen({ onLogin }) {
     setError('')
     setLoading(true)
 
-    const u = username.trim().toLowerCase()
-    const adminUser = (process.env.NEXT_PUBLIC_ADMIN_USERNAME || 'admin').toLowerCase()
-
-    // ── Admin: match env credentials
-    if (u === adminUser) {
-      if (pin === process.env.NEXT_PUBLIC_ADMIN_PIN) {
-        onLogin({ role: 'admin', name: 'Admin' })
-      } else {
-        setError('Wrong PIN. Try again.')
-        setPin('')
-      }
-      setLoading(false)
-      return
-    }
-
-    // ── Kitchen staff: look up in DB
-    const { data, error: dbErr } = await supabase
-      .from('staff')
-      .select('id, name, pin, role, is_active, branch_id')
-      .eq('username', u)
-      .single()
-
-    if (dbErr || !data) {
-      setError('Account not found.')
-      setLoading(false)
+    try {
+      const { token, user } = await api('/api/auth/staff-login', { username, pin })
+      setStaffSession(token)
+      onLogin(user)
+    } catch (err) {
+      setError(err.message)
       setPin('')
-      return
-    }
-    if (!data.is_active) {
-      setError('Account is disabled. Contact admin.')
       setLoading(false)
-      setPin('')
-      return
     }
-    if (data.pin !== pin) {
-      setError('Wrong PIN. Try again.')
-      setLoading(false)
-      setPin('')
-      return
-    }
-
-    onLogin({ role: data.role, name: data.name, branch_id: data.branch_id ?? null })
-    setLoading(false)
   }
 
   return (
@@ -216,25 +193,14 @@ function CategoryImageManager({ categories, onUpdate }) {
   const [deleting,  setDeleting]  = useState({}) // { [id]: bool }
 
   async function handleDeleteCategory(cat) {
-    const itemCount = categories.filter(c => c.id === cat.id).length // placeholder — we count below via supabase
     const confirmed = window.confirm(
       `Delete "${cat.name}"?\n\nThis will also permanently delete ALL menu items in this category. This cannot be undone.`
     )
     if (!confirmed) return
     setDeleting(p => ({ ...p, [cat.id]: true }))
     try {
-      // Delete menu items first (FK: menu_items.category_id → categories.id on delete set null,
-      // so we explicitly delete them to avoid orphans appearing with no category)
-      const { error: itemsErr } = await supabase
-        .from('menu_items')
-        .delete()
-        .eq('category_id', cat.id)
-      if (itemsErr) throw itemsErr
-      const { error: catErr } = await supabase
-        .from('categories')
-        .delete()
-        .eq('id', cat.id)
-      if (catErr) throw catErr
+      // The server deletes the category's menu items too
+      await manage('categories', 'delete', cat.id)
       onUpdate()
     } catch (err) {
       alert('Delete failed: ' + (err.message || err))
@@ -254,9 +220,7 @@ function CategoryImageManager({ categories, onUpdate }) {
       const form = new FormData()
       form.append('categoryId', cat.id)
       form.append('file', file)
-      const res = await fetch('/api/admin/upload-category-image', { method: 'POST', body: form })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Upload failed.')
+      await staffApi('/api/admin/upload-category-image', form)
       onUpdate()
     } catch (err) {
       setImgErrors(p => ({ ...p, [cat.id]: err.message }))
@@ -271,16 +235,11 @@ function CategoryImageManager({ categories, onUpdate }) {
     if (!editing) return
     setSaving(true)
     try {
-      const res = await fetch('/api/admin/update-category', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          categoryId:  editing.id,
-          name:        editing.name,
-          description: editing.description,
-        }),
+      await staffApi('/api/admin/update-category', {
+        categoryId:  editing.id,
+        name:        editing.name,
+        description: editing.description,
       })
-      if (!res.ok) throw new Error((await res.json()).message)
       onUpdate()
       setEditing(null)
     } catch (err) {
@@ -571,9 +530,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
       const fd = new FormData()
       fd.append('menuItemId', item.id)
       fd.append('file', file)
-      const res  = await fetch('/api/admin/upload-menu-image', { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Upload failed.')
+      const data = await staffApi('/api/admin/upload-menu-image', fd)
       set('image', data.imageUrl)
     } catch (err) {
       setImgError(err.message)
@@ -966,17 +923,15 @@ export default function AdminPage() {
     const branchLabel = branches.find(b => b.id === (currentUser?.branch_id || branchFilter))?.name ?? ''
 
     async function fetchRange(start, end) {
-      let query = supabase
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false })
-      if (start) query = query.gte('created_at', start)
-      if (end)   query = query.lte('created_at', end)
-      const staffBranch = currentUser?.branch_id
-      if (staffBranch) query = query.eq('branch_id', staffBranch)
-      else if (branchFilter !== 'all') query = query.eq('branch_id', branchFilter)
-      const { data } = await query
-      return data ?? []
+      try {
+        const data = await staffApi('/api/admin/orders', {
+          from: start, to: end, branchId: currentUser?.branch_id || branchFilter,
+        })
+        return data.orders
+      } catch (err) {
+        alert(err.message)
+        return []
+      }
     }
 
     if (type === 'day') {
@@ -1010,12 +965,36 @@ export default function AdminPage() {
     setExporting(false)
   }
 
+  const logout = useCallback(() => {
+    setStaffSession(null)
+    setCurrentUser(null)
+    setActiveTab('orders')
+    setOrders([])
+    setReviews([])
+    setStaffList([])
+    setSelectedOrder(null)
+    setMenuForm(null)
+    setStaffForm(null)
+    setPromoForm(null)
+    setBranchForm(null)
+    setLoading(true)
+  }, [])
+
+  const fetchBranches = useCallback(async () => {
+    try {
+      const { data } = await staffApi('/api/admin/data', { resource: 'branches' })
+      setBranches(data ?? [])
+    } catch (err) {
+      console.error('[admin] could not load branches:', err.message)
+    }
+  }, [])
+
   // Load branches once on login
   useEffect(() => {
     if (!currentUser) return
-    supabase.from('branches').select('id, name, slug, address, phone, whatsapp, delivery_locations, sms_recipients, business_hours, is_active, sort_order').order('sort_order')
-      .then(({ data }) => setBranches(data ?? []))
-  }, [currentUser])
+    setStaffSessionExpiry(logout)
+    fetchBranches()
+  }, [currentUser, logout, fetchBranches])
 
   // Staff and delivery can only see today (GMT). Admin sees the selected date.
   const isStaffOrDelivery = currentUser?.role === 'staff' || currentUser?.role === 'delivery'
@@ -1030,25 +1009,13 @@ export default function AdminPage() {
     const start = `${date}T00:00:00Z`
     const end   = `${date}T23:59:59Z`
 
-    let query = supabase
-      .from('orders')
-      .select('*')
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: false })
-
-    // Staff with an assigned branch: always lock to that branch
-    const staffBranch = currentUser?.branch_id
-    if (staffBranch) {
-      query = query.eq('branch_id', staffBranch)
-    } else if (branchFilter !== 'all') {
-      // Admin free-filtering by branch
-      query = query.eq('branch_id', branchFilter)
+    try {
+      const data = await staffApi('/api/admin/orders', { from: start, to: end, branchId: branchFilter })
+      setOrders(data.orders)
+      setLoading(false)
+    } catch (err) {
+      console.error('[admin] could not load orders:', err.message)
     }
-
-    const { data } = await query
-    setOrders(data ?? [])
-    setLoading(false)
     setRefreshing(false)
   }, [selectedDate, branchFilter, currentUser])
 
@@ -1075,13 +1042,15 @@ export default function AdminPage() {
   }, [menuBranch])
 
   const fetchReviews = useCallback(async () => {
-    const { data } = await supabase
-      .from('reviews')
-      .select('id, customer_name, rating, comment, is_approved, created_at')
-      .order('created_at', { ascending: false })
-    setReviews(data ?? [])
+    if (!isAdmin) return
+    try {
+      const { data } = await staffApi('/api/admin/data', { resource: 'reviews' })
+      setReviews(data ?? [])
+    } catch (err) {
+      console.error('[admin] could not load reviews:', err.message)
+    }
     setReviewsLoading(false)
-  }, [])
+  }, [isAdmin])
 
   useEffect(() => {
     if (currentUser) { fetchOrders(); fetchReviews() }
@@ -1091,32 +1060,32 @@ export default function AdminPage() {
     if (currentUser && activeTab === 'menu') { fetchMenuItems(); fetchCategories() }
   }, [currentUser, activeTab, fetchMenuItems, fetchCategories])
 
-  // Realtime — new orders and reviews appear instantly
+  // Poll so new orders and reviews appear without a manual refresh
   useEffect(() => {
     if (!currentUser) return
-    const channel = supabase
-      .channel('admin-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, fetchOrders)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, fetchReviews)
-      .subscribe()
-    return () => channel.unsubscribe()
+    const id = setInterval(() => { fetchOrders(); fetchReviews() }, 10000)
+    return () => clearInterval(id)
   }, [currentUser, fetchOrders, fetchReviews])
 
   async function handleApproveReview(id, current) {
-    await supabase.from('reviews').update({ is_approved: !current }).eq('id', id)
+    await manageOrAlert('reviews', 'update', id, { is_approved: !current })
     fetchReviews()
   }
 
   async function handleDeleteReview(id) {
     if (!confirm('Delete this review permanently?')) return
-    await supabase.from('reviews').delete().eq('id', id)
+    await manageOrAlert('reviews', 'delete', id)
     fetchReviews()
   }
 
   const fetchPromos = useCallback(async () => {
     setPromosLoading(true)
-    const { data } = await supabase.from('promos').select('*').order('created_at', { ascending: false })
-    setPromos(data ?? [])
+    try {
+      const { data } = await staffApi('/api/admin/data', { resource: 'promos' })
+      setPromos(data ?? [])
+    } catch (err) {
+      setPromoError(err.message)
+    }
     setPromosLoading(false)
   }, [])
 
@@ -1125,13 +1094,13 @@ export default function AdminPage() {
   }, [currentUser, activeTab, isAdmin, fetchPromos])
 
   async function handlePromoToggle(id, current) {
-    await supabase.from('promos').update({ active: !current }).eq('id', id)
+    await manageOrAlert('promos', 'update', id, { active: !current })
     fetchPromos()
   }
 
   async function handlePromoDelete(id) {
     if (!confirm('Delete this promo permanently?')) return
-    await supabase.from('promos').delete().eq('id', id)
+    await manageOrAlert('promos', 'delete', id)
     fetchPromos()
   }
 
@@ -1146,11 +1115,14 @@ export default function AdminPage() {
       active:   promoForm.active ?? true,
       ends_at:  promoForm.ends_at || null,
     }
-    const { error } = promoForm.id
-      ? await supabase.from('promos').update(payload).eq('id', promoForm.id)
-      : await supabase.from('promos').insert(payload)
-    setPromoSaving(false)
-    if (error) { setPromoError(error.message); return }
+    try {
+      await manage('promos', promoForm.id ? 'update' : 'create', promoForm.id, payload)
+    } catch (err) {
+      setPromoError(err.message)
+      return
+    } finally {
+      setPromoSaving(false)
+    }
     setPromoForm(null)
     fetchPromos()
   }
@@ -1162,11 +1134,14 @@ export default function AdminPage() {
     const form = new FormData()
     form.append('promoId', promoId)
     form.append('file', file)
-    const res = await fetch('/api/admin/upload-promo-image', { method: 'POST', body: form })
-    const data = await res.json()
+    try {
+      const data = await staffApi('/api/admin/upload-promo-image', form)
+      setPromoForm(p => ({ ...p, image: data.imageUrl }))
+      fetchPromos()
+    } catch (err) {
+      setPromoError(err.message || 'Image upload failed.')
+    }
     setPromoImgUploading(false)
-    if (res.ok) { setPromoForm(p => ({ ...p, image: data.imageUrl })); fetchPromos() }
-    else setPromoError(data.message || 'Image upload failed.')
     e.target.value = ''
   }
 
@@ -1188,28 +1163,29 @@ export default function AdminPage() {
       is_active:          branchForm.is_active ?? true,
       sort_order:         parseInt(branchForm.sort_order) || 0,
     }
-    const { error } = branchForm.id
-      ? await supabase.from('branches').update(payload).eq('id', branchForm.id)
-      : await supabase.from('branches').insert(payload)
-    setBranchSaving(false)
-    if (error) { setBranchError(error.message); return }
+    try {
+      await manage('branches', branchForm.id ? 'update' : 'create', branchForm.id, payload)
+    } catch (err) {
+      setBranchError(err.message)
+      return
+    } finally {
+      setBranchSaving(false)
+    }
     setBranchForm(null)
     setNewLocation('')
     setNewSmsPhone('')
-    const { data } = await supabase.from('branches').select('id, name, slug, address, phone, whatsapp, delivery_locations, sms_recipients, business_hours, is_active, sort_order').order('sort_order')
-    setBranches(data ?? [])
+    fetchBranches()
   }
 
   async function handleBranchToggle(id, current) {
-    await supabase.from('branches').update({ is_active: !current }).eq('id', id)
-    const { data } = await supabase.from('branches').select('id, name, slug, address, phone, whatsapp, delivery_locations, sms_recipients, business_hours, is_active, sort_order').order('sort_order')
-    setBranches(data ?? [])
+    await manageOrAlert('branches', 'update', id, { is_active: !current })
+    fetchBranches()
   }
 
   async function handleBranchDelete(id) {
     if (!confirm('Delete this branch? This cannot be undone.')) return
-    await supabase.from('branches').delete().eq('id', id)
-    setBranches(prev => prev.filter(b => b.id !== id))
+    await manageOrAlert('branches', 'delete', id)
+    fetchBranches()
   }
 
   async function handleMenuSave(formData) {
@@ -1226,17 +1202,21 @@ export default function AdminPage() {
       branch_id:         formData.branch_id,
       wait_time_minutes: parseInt(formData.wait_time_minutes) || 30,
     }
-    if (formData.id) {
-      await supabase.from('menu_items').update(payload).eq('id', formData.id)
-    } else {
-      const { data: inserted } = await supabase.from('menu_items').insert(payload).select('id').single()
-      // Upload the pending image file now that we have a real id
-      if (inserted?.id && formData._pendingImageFile) {
-        const fd = new FormData()
-        fd.append('menuItemId', inserted.id)
-        fd.append('file', formData._pendingImageFile)
-        await fetch('/api/admin/upload-menu-image', { method: 'POST', body: fd })
+    try {
+      if (formData.id) {
+        await manage('menu_items', 'update', formData.id, payload)
+      } else {
+        const inserted = await manage('menu_items', 'create', undefined, payload)
+        // Upload the pending image file now that we have a real id
+        if (formData._pendingImageFile) {
+          const fd = new FormData()
+          fd.append('menuItemId', inserted.id)
+          fd.append('file', formData._pendingImageFile)
+          await staffApi('/api/admin/upload-menu-image', fd)
+        }
       }
+    } catch (err) {
+      alert(err.message)
     }
     setFormSaving(false)
     setMenuForm(null)
@@ -1245,12 +1225,12 @@ export default function AdminPage() {
 
   async function handleMenuDelete(id) {
     if (!confirm('Delete this menu item? This cannot be undone.')) return
-    await supabase.from('menu_items').delete().eq('id', id)
+    await manageOrAlert('menu_items', 'delete', id)
     fetchMenuItems()
   }
 
   async function handleMenuToggle(item, field) {
-    await supabase.from('menu_items').update({ [field]: !item[field] }).eq('id', item.id)
+    await manageOrAlert('menu_items', 'update', item.id, { [field]: !item[field] })
     fetchMenuItems()
   }
 
@@ -1258,14 +1238,11 @@ export default function AdminPage() {
   const fetchStaff = useCallback(async () => {
     setStaffLoading(true)
     setStaffError('')
-    const { data, error: err } = await supabase
-      .from('staff')
-      .select('id, name, username, role, is_active, branch_id, created_at, branches(name)')
-      .order('created_at', { ascending: false })
-    if (err) {
-      setStaffError(err.message)
-    } else {
+    try {
+      const { data } = await staffApi('/api/admin/data', { resource: 'staff' })
       setStaffList(data ?? [])
+    } catch (err) {
+      setStaffError(err.message)
     }
     setStaffLoading(false)
   }, [])
@@ -1285,13 +1262,13 @@ export default function AdminPage() {
       is_active: true,
       branch_id: form.branch_id || null,
     }
-    if (form.id) {
-      if (!form.pin) delete payload.pin   // keep existing PIN if blank on edit
-      const { error: err } = await supabase.from('staff').update(payload).eq('id', form.id)
-      if (err) { setStaffError(err.message); setStaffSaving(false); return }
-    } else {
-      const { error: err } = await supabase.from('staff').insert(payload)
-      if (err) { setStaffError(err.message); setStaffSaving(false); return }
+    try {
+      // A blank PIN on edit keeps the current one (handled by the server)
+      await manage('staff', form.id ? 'update' : 'create', form.id, payload)
+    } catch (err) {
+      setStaffError(err.message)
+      setStaffSaving(false)
+      return
     }
     setStaffSaving(false)
     setStaffForm(null)
@@ -1300,43 +1277,33 @@ export default function AdminPage() {
 
   async function handleStaffDelete(id) {
     if (!confirm('Remove this staff account permanently?')) return
-    await supabase.from('staff').delete().eq('id', id)
+    await manageOrAlert('staff', 'delete', id)
     fetchStaff()
   }
 
   async function handleStaffToggle(member) {
-    await supabase.from('staff').update({ is_active: !member.is_active }).eq('id', member.id)
+    await manageOrAlert('staff', 'update', member.id, { is_active: !member.is_active })
     fetchStaff()
   }
 
   async function handleAddTime(orderId, extraMinutes) {
     const current = selectedOrder?.wait_time_minutes ?? 30
     const newMins = current + extraMinutes
-    const res = await fetch('/api/admin/update-order', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ orderId, wait_time_minutes: newMins }),
-    })
-    if (!res.ok) return
+    try {
+      await staffApi('/api/admin/update-order', { orderId, wait_time_minutes: newMins })
+    } catch (err) {
+      alert(err.message)
+      return
+    }
     setSelectedOrder(prev => prev ? { ...prev, wait_time_minutes: newMins } : null)
     fetchOrders()
   }
 
   async function handleStatusChange(orderId, newStatus) {
-    const res = await fetch('/api/admin/update-order', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({
-        orderId,
-        status:          newStatus,
-        actioned_by:     currentUser?.name ?? null,
-        actioned_by_id:  currentUser?.id   ?? null,
-      }),
-    })
-
-    if (!res.ok) {
-      const { message } = await res.json().catch(() => ({}))
-      console.error('[admin] status update failed:', message)
+    try {
+      await staffApi('/api/admin/update-order', { orderId, status: newStatus })
+    } catch (err) {
+      alert('Status update failed: ' + err.message)
       return
     }
 
@@ -1381,7 +1348,7 @@ export default function AdminPage() {
                 <RefreshCw size={16} className="text-brand-dark" />
               </button>
               <button
-                onClick={() => setCurrentUser(null)}
+                onClick={logout}
                 className="w-9 h-9 rounded-xl bg-brand-muted flex items-center justify-center"
               >
                 <LogOut size={16} className="text-brand-dark" />

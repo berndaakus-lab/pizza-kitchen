@@ -1,6 +1,7 @@
 ﻿-- ============================================================
 -- New York Shawarma — Supabase Schema & Seed Data
--- Run this in the Supabase SQL Editor
+-- Run this in the Supabase SQL Editor, then the files in migrations/,
+-- finishing with migrations/secure_row_level_security.sql (required).
 -- Safe to run from scratch — drops everything and rebuilds clean
 -- ============================================================
 --
@@ -17,9 +18,6 @@
 --     created_at timestamptz default now()
 --   );
 --   alter table customers enable row level security;
---   create policy "Anyone can upsert customers" on customers for insert with check (true);
---   create policy "Anyone can update customers" on customers for update using (true) with check (true);
---   create policy "Anyone can read customers"   on customers for select using (true);
 --   alter table customers add column if not exists avatar_url    text;
 --   alter table customers add column if not exists username      text unique;
 --   alter table customers add column if not exists password      text;
@@ -65,23 +63,19 @@ create table if not exists branches (
 );
 
 alter table branches enable row level security;
-create policy "Public can read active branches"
-  on branches for select using (is_active = true);
-create policy "Service role can manage branches"
-  on branches for all using (auth.role() = 'service_role');
 
 -- ─── STAFF ───────────────────────────────────────────────────
 -- Kitchen staff who can log into the admin dashboard.
 -- Role 'staff'  → Orders tab only
 -- Role 'admin'  → All tabs (Orders, Reviews, Menu, Staff)
--- The master admin account is stored in env vars (NEXT_PUBLIC_ADMIN_USERNAME / NEXT_PUBLIC_ADMIN_PIN)
+-- The master admin account is stored in env vars (ADMIN_USERNAME / ADMIN_PIN)
 -- and does NOT need a row here.
 
 create table if not exists staff (
   id         uuid primary key default uuid_generate_v4(),
   name       text    not null,
   username   text    not null unique,
-  pin        text    not null,
+  pin        text    not null,               -- bcrypt hash
   role       text    not null default 'staff' check (role in ('admin','staff')),
   is_active  boolean not null default true,
   branch_id  uuid references branches(id) on delete set null,
@@ -89,14 +83,6 @@ create table if not exists staff (
 );
 
 alter table staff enable row level security;
-create policy "Public can read staff for login"
-  on staff for select using (true);
-create policy "Admin can insert staff"
-  on staff for insert with check (true);
-create policy "Admin can update staff"
-  on staff for update using (true) with check (true);
-create policy "Admin can delete staff"
-  on staff for delete using (true);
 
 -- ─── CUSTOMERS ───────────────────────────────────────────────
 -- Auto-created silently when a customer places their first order
@@ -105,7 +91,7 @@ create table if not exists customers (
   name       text not null,
   phone      text not null unique,  -- Ghana format: 0244XXXXXX
   username   text unique,           -- auto-generated on first order (e.g. kwame456)
-  password   text,                  -- plain-text temp password shown once on confirmation
+  password   text,                  -- bcrypt hash; the temp password is shown once
   avatar_url text,                  -- public URL from customer-avatars storage bucket
   created_at timestamptz default now()
 );
@@ -117,13 +103,6 @@ alter table customers add column if not exists password       text;
 alter table customers add column if not exists contact_phone  text;
 
 alter table customers enable row level security;
--- Anyone (anon key) can upsert their own record by phone
-create policy "Anyone can upsert customers"
-  on customers for insert with check (true);
-create policy "Anyone can update customers"
-  on customers for update using (true) with check (true);
-create policy "Anyone can read customers"
-  on customers for select using (true);
 
 -- ─── STORAGE BUCKET FOR MENU IMAGES ─────────────────────────
 -- Creates a public bucket called "menu-images"
@@ -138,19 +117,6 @@ on conflict (id) do nothing;
 create policy "Public can view menu images"
   on storage.objects for select
   using ( bucket_id = 'menu-images' );
-
--- Only authenticated users (you, the owner) can upload/update/delete
-create policy "Owner can upload menu images"
-  on storage.objects for insert
-  with check ( bucket_id = 'menu-images' and auth.role() = 'authenticated' );
-
-create policy "Owner can update menu images"
-  on storage.objects for update
-  using ( bucket_id = 'menu-images' and auth.role() = 'authenticated' );
-
-create policy "Owner can delete menu images"
-  on storage.objects for delete
-  using ( bucket_id = 'menu-images' and auth.role() = 'authenticated' );
 
 -- ─── STORAGE BUCKET FOR CUSTOMER AVATARS ────────────────────
 insert into storage.buckets (id, name, public)
@@ -231,38 +197,12 @@ alter table orders add column if not exists wait_time_minutes int;
 
 -- ─── ROW LEVEL SECURITY ─────────────────────────────────────
 
--- Categories: public read
+-- Every table has RLS on. The policies that let the public key read the menu,
+-- and nothing sensitive, are in migrations/secure_row_level_security.sql.
+-- Until you run it the public site cannot read anything.
 alter table categories enable row level security;
-create policy "Public read categories"
-  on categories for select using (true);
-
--- Menu items: public read; admin can write (PIN-protected at app level)
 alter table menu_items enable row level security;
-create policy "Public read menu_items"
-  on menu_items for select using (true);
-create policy "Admin can insert menu_items"
-  on menu_items for insert with check (true);
-create policy "Admin can update menu_items"
-  on menu_items for update using (true) with check (true);
-create policy "Admin can delete menu_items"
-  on menu_items for delete using (true);
-
--- Orders: anyone can insert (place order), only service role can update
-alter table orders enable row level security;
-
-create policy "Anyone can place an order"
-  on orders for insert with check (true);
-
-create policy "Service role can update orders"
-  on orders for update using (auth.role() = 'service_role');
-
-create policy "Service role can read all orders"
-  on orders for select using (auth.role() = 'service_role');
-
--- Allow realtime subscription for own order by ID (anon users)
-create policy "Customers can read own order"
-  on orders for select
-  using (true); -- Restrict further if needed: auth.uid()::text = customer_uid
+alter table orders     enable row level security;
 
 -- ─── REALTIME PUBLICATION ────────────────────────────────────
 -- Enable realtime for order status updates
@@ -283,14 +223,6 @@ create table if not exists reviews (
 
 alter table reviews enable row level security;
 
-create policy "Anyone can submit a review"
-  on reviews for insert with check (true);
-
-create policy "Anyone can read approved reviews"
-  on reviews for select using (is_approved = true);
-
-create policy "Service role can manage reviews"
-  on reviews for all using (auth.role() = 'service_role');
 
 alter publication supabase_realtime add table reviews;
 
@@ -305,6 +237,8 @@ create table if not exists push_subscriptions (
   order_id   bigint      references orders(id) on delete cascade,
   created_at timestamptz default now()
 );
+
+alter table push_subscriptions enable row level security;
 
 -- ─── SEED DATA ───────────────────────────────────────────────
 

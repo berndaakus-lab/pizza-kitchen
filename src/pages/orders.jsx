@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import { ArrowLeft, ShoppingBag, RotateCcw, Clock, CheckCircle2, XCircle, Loader2, UtensilsCrossed } from 'lucide-react'
 import Link from 'next/link'
-import { supabase } from '../lib/supabase'
+import { api } from '../lib/apiClient'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 
@@ -101,7 +101,7 @@ const ACTIVE_STATUSES = ['paid', 'preparing']
 
 export default function OrdersPage() {
   const router = useRouter()
-  const { customer, isLoggedIn, loading: authLoading } = useAuth()
+  const { customer, isLoggedIn, loading: authLoading, signOut } = useAuth()
   const { addItem } = useCart()
 
   const [orders,    setOrders]    = useState([])
@@ -116,64 +116,20 @@ export default function OrdersPage() {
   }, [authLoading, isLoggedIn])
 
   async function loadOrders() {
-    const { data } = await supabase
-      .from('orders')
-      .select('*')
-      .eq('momo_number', customer.phone)
-      .order('created_at', { ascending: false })
-      .limit(50)
-    setOrders(data ?? [])
+    try {
+      const data = await api('/api/customer/orders', {}, customer.token)
+      setOrders(data.orders ?? [])
+    } catch (err) {
+      if (err.status === 401) signOut()
+    }
     setLoading(false)
   }
 
-  // Realtime: listen to order updates and patch into local state
-  useEffect(() => {
-    if (!isLoggedIn || !customer || orders.length === 0) return
-
-    const channel = supabase
-      .channel(`customer-orders-${customer.id}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'orders' },
-        payload => {
-          setOrders(prev =>
-            prev.map(o => o.id === payload.new.id ? { ...o, ...payload.new } : o)
-          )
-        }
-      )
-      .subscribe()
-
-    return () => { supabase.removeChannel(channel) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn, customer, orders.length])
-
-  // Fallback poll every 10s for active orders in case Realtime misses an update
+  // Poll every 10s while an order is still on its way
   useEffect(() => {
     if (!isLoggedIn || !customer) return
-    const hasActive = orders.some(o => ['paid', 'preparing'].includes(o.status))
-    if (!hasActive) return
-
-    const id = setInterval(async () => {
-      const activeIds = orders
-        .filter(o => ['paid', 'preparing'].includes(o.status))
-        .map(o => o.id)
-      if (activeIds.length === 0) return
-
-      const { data } = await supabase
-        .from('orders')
-        .select('*')
-        .in('id', activeIds)
-
-      if (data) {
-        setOrders(prev =>
-          prev.map(o => {
-            const fresh = data.find(d => d.id === o.id)
-            return fresh ? { ...o, ...fresh } : o
-          })
-        )
-      }
-    }, 10000)
-
+    if (!orders.some(o => ['awaiting_payment', 'paid', 'preparing', 'ready'].includes(o.status))) return
+    const id = setInterval(loadOrders, 10000)
     return () => clearInterval(id)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, customer, orders])

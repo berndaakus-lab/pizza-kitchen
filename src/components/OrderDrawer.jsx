@@ -3,7 +3,7 @@ import { X, Minus, Plus, ChevronDown, Loader2 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useBranch } from '../context/BranchContext'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
+import { api } from '../lib/apiClient'
 
 function formatGHS(amount) {
   return `GH₵ ${Number(amount).toFixed(2)}`
@@ -85,38 +85,21 @@ export default function OrderDrawer({ onPaymentSuccess }) {
       // Falls back to MoMo number if guest
       const contactPhone = customer?.phone ?? phone
 
-      // Use the longest prep time across all cart items as the order wait time
-      const waitMins = Math.max(...items.map(i => i.wait_time_minutes ?? 30))
+      const { order, orderToken } = await api('/api/orders/create', {
+        customer_name:      name.trim(),
+        delivery_location:  gpsLink ? `${location}\n${gpsLink}` : location,
+        momo_number:        phone,
+        contact_phone:      contactPhone,
+        items:              items,
+        total_amount:       totalAmount,
+        branch_id:          currentBranch?.id ?? null,
+        notes:              notes.trim() || null,
+      })
 
-      const { data: order, error: dbErr } = await supabase
-        .from('orders')
-        .insert({
-          customer_name:      name.trim(),
-          delivery_location:  gpsLink ? `${location}\n${gpsLink}` : location,
-          momo_number:        phone,
-          contact_phone:      contactPhone,
-          items:              items,
-          total_amount:       totalAmount,
-          status:             'pending',
-          branch_id:          currentBranch?.id ?? null,
-          notes:              notes.trim() || null,
-          wait_time_minutes:  waitMins,
-        })
-        .select()
-        .single()
-
-      if (dbErr) throw new Error(dbErr.message)
-
-      // 2. Trigger Paystack MoMo charge via our API route
       const res = await fetch('/api/initiate-payment', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({
-          orderId:     order.id,
-          phone,
-          amount:      totalAmount,
-          customerName: name.trim(),
-        }),
+        body:    JSON.stringify({ orderToken }),
       })
 
       const result = await res.json()
@@ -125,24 +108,23 @@ export default function OrderDrawer({ onPaymentSuccess }) {
       // 3. If Paystack requires OTP, show input — otherwise poll for completion
       if (result.requiresOtp) {
         setLoading(false)
-        setOtpState({ reference: result.reference, orderId: order.id })
+        setOtpState({ reference: result.reference, orderId: order.id, orderToken })
         return
       }
 
-      pollOrderStatus(order.id, result.reference)
+      pollOrderStatus(order.id, result.reference, orderToken)
     } catch (err) {
       setToastError(err.message)
       setLoading(false)
     }
   }
 
-  function pollOrderStatus(orderId, reference) {
+  function pollOrderStatus(orderId, reference, orderToken) {
     let resolved = false
 
     async function handleSuccess(orderData) {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       clearTimeout(timeoutId)
       setLoading(false)
       const accountInfo = await silentSignIn(orderData.customer_name, orderData.momo_number)
@@ -154,7 +136,6 @@ export default function OrderDrawer({ onPaymentSuccess }) {
     function handleFailed(reason) {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       clearTimeout(timeoutId)
       setLoading(false)
       const r = (reason ?? '').toLowerCase()
@@ -171,21 +152,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
       setToastError(msg)
     }
 
-    // Layer 1 — Supabase Realtime (fires instantly when webhook updates the DB)
-    const channel = supabase
-      .channel(`order-${orderId}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
-        payload => {
-          const status = payload.new.status
-          if (status === 'paid')   handleSuccess(payload.new)
-          if (status === 'failed') handleFailed()
-        }
-      )
-      .subscribe()
-
-    // Layer 2 — Direct Paystack verify polling (fast at first, then slower)
+    // Poll Paystack verification (fast at first, then slower)
     let pollCount = 0
     async function doPoll() {
       if (resolved || !reference) return
@@ -196,11 +163,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
         )
         const data = await res.json()
         if (data.status === 'paid') {
-          const { data: order } = await supabase
-            .from('orders')
-            .select('*')
-            .eq('id', orderId)
-            .single()
+          const { order } = await api('/api/orders/get', { orderToken })
           handleSuccess(order)
         } else if (data.status === 'failed') {
           handleFailed(data.reason)
@@ -215,11 +178,10 @@ export default function OrderDrawer({ onPaymentSuccess }) {
     const pollInterval = { cancel: () => { resolved = true } }
     setTimeout(doPoll, 2000) // first check after 2s
 
-    // Layer 3 — Hard timeout after 3 minutes
+    // Hard timeout after 3 minutes
     const timeoutId = setTimeout(() => {
       if (resolved) return
       resolved = true
-      channel.unsubscribe()
       clearInterval(pollInterval)
       setLoading(false)
       setToastError('Payment timed out. Check your phone and try again.')
@@ -260,7 +222,7 @@ export default function OrderDrawer({ onPaymentSuccess }) {
       setOtpState(null)
       setOtp('')
       setLoading(true)
-      pollOrderStatus(otpState.orderId, otpState.reference)
+      pollOrderStatus(otpState.orderId, otpState.reference, otpState.orderToken)
     } catch (err) {
       setToastError(err.message)
     } finally {

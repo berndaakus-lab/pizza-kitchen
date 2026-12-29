@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createHash, randomUUID } from 'crypto'
 import { sendSMS, toInternational, STATUS_SMS, msgOrderDeliveredWithToken } from '../../../lib/sms'
 import { pushCustomer } from '../../../lib/push'
+import { requireStaff } from '../../../lib/server/session'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -15,9 +16,22 @@ const supabase = createClient(
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
 
-  const { orderId, status, wait_time_minutes, delivered_by, delivered_by_id, actioned_by, actioned_by_id } = req.body ?? {}
+  const user = await requireStaff(req, res)
+  if (!user) return
+
+  const { orderId, status, wait_time_minutes } = req.body ?? {}
   if (!orderId || (!status && wait_time_minutes == null)) {
     return res.status(400).json({ message: 'Missing orderId or update fields' })
+  }
+
+  // Delivery accounts can only mark orders delivered
+  if (user.role === 'delivery' && (status !== 'delivered' || wait_time_minutes != null)) {
+    return res.status(403).json({ message: 'Not allowed.' })
+  }
+  // Staff tied to a branch can only touch that branch's orders
+  if (user.branch_id) {
+    const { data: target } = await supabase.from('orders').select('branch_id').eq('id', orderId).maybeSingle()
+    if (target?.branch_id !== user.branch_id) return res.status(403).json({ message: 'Not your branch.' })
   }
 
   // For wait_time_minutes-only updates we don't need SMS, skip the fetch
@@ -41,17 +55,17 @@ export default async function handler(req, res) {
   // Update the status
   const updates = { status }
   if (wait_time_minutes != null) updates.wait_time_minutes = parseInt(wait_time_minutes)
-  // Log who actioned this status change
-  if (actioned_by)    updates.actioned_by    = actioned_by
-  if (actioned_by_id) updates.actioned_by_id = actioned_by_id
+  // Log who actioned this status change (from the session, not the request)
+  updates.actioned_by = user.name
+  if (user.id) updates.actioned_by_id = user.id
   updates.actioned_at = new Date().toISOString()
   if (status === 'ready' && !order.reminded_at) {
     updates.reminded_at = new Date().toISOString()
   }
   if (status === 'delivered') {
     updates.delivered_at    = new Date().toISOString()
-    if (delivered_by)    updates.delivered_by    = delivered_by
-    if (delivered_by_id) updates.delivered_by_id = delivered_by_id
+    updates.delivered_by = user.name
+    if (user.id) updates.delivered_by_id = user.id
     // Generate a one-time review token so the SMS link is unique and expiring
     updates.review_token = randomUUID()
   }

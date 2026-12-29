@@ -2,6 +2,7 @@
 // Saves or updates a push subscription endpoint for admin or customer.
 
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '../../../lib/server/session'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -18,6 +19,7 @@ export default async function handler(req, res) {
   if (!['admin', 'customer'].includes(role)) {
     return res.status(400).json({ message: 'role must be admin or customer' })
   }
+  if (role === 'admin' && !(await requireStaff(req, res))) return
 
   const record = {
     endpoint: subscription.endpoint,

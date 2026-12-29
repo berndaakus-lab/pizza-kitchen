@@ -14,7 +14,8 @@ export function BranchProvider({ children }) {
   const fetchBranches = useCallback(async () => {
     const { data } = await supabase
       .from('branches')
-      .select('*')
+      // Explicit columns: the public key cannot read sms_recipients
+      .select('id, name, slug, address, phone, whatsapp, delivery_locations, business_hours, is_active, sort_order, created_at')
       .eq('is_active', true)
       .order('sort_order')
     return data ?? []
