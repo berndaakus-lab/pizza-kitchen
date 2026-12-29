@@ -19,8 +19,8 @@ const RESOURCES = {
     columns: ['name', 'description', 'price', 'image', 'is_available', 'is_popular', 'sort_order', 'category_id', 'branch_id', 'wait_time_minutes'],
   },
   categories: {
-    actions: ['delete'],
-    columns: [],
+    actions: ['create', 'delete'],
+    columns: ['name', 'description', 'sort_order', 'branch_id'],
   },
   promos: {
     actions: ['create', 'update', 'delete'],
@@ -30,6 +30,54 @@ const RESOURCES = {
     actions: ['update', 'delete'],
     columns: ['is_approved'],
   },
+}
+
+const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase()
+
+async function createMenu(table, row, categoryName) {
+  const failed = (error) => ({ status: 500, message: error.message })
+  if (!String(row.name ?? '').trim()) return { status: 400, message: 'Name is required.' }
+  if (!row.branch_id) return { status: 400, message: 'Choose a branch.' }
+
+  let branchIds = [row.branch_id]
+  if (row.branch_id === 'all') {
+    const { data, error } = await db.from('branches').select('id')
+    if (error) return failed(error)
+    branchIds = data.map(b => b.id)
+    if (!branchIds.length) return { status: 400, message: 'Create a branch first.' }
+  }
+
+  const { data: existing, error: readError } = await db.from('categories').select('id, name, branch_id')
+  if (readError) return failed(readError)
+  const find = (branchId, name) => existing.find(c => c.branch_id === branchId && same(c.name, name))
+
+  let rows
+  if (table === 'categories') {
+    rows = branchIds.filter(id => !find(id, row.name)).map(branch_id => ({ ...row, branch_id }))
+    if (!rows.length) return { status: 409, message: 'That category already exists.' }
+  } else {
+    rows = []
+    for (const branch_id of branchIds) {
+      const item = { ...row, branch_id }
+      // Each branch has its own categories, so match by name and add any missing one
+      if (row.branch_id === 'all') {
+        if (!String(categoryName ?? '').trim()) return { status: 400, message: 'Choose a category.' }
+        let category = find(branch_id, categoryName)
+        if (!category) {
+          const { data, error } = await db.from('categories')
+            .insert({ name: String(categoryName).trim(), branch_id }).select('id').single()
+          if (error) return failed(error)
+          category = data
+        }
+        item.category_id = category.id
+      }
+      rows.push(item)
+    }
+  }
+
+  const { data, error } = await db.from(table).insert(rows).select('id')
+  if (error) return failed(error)
+  return { status: 200, ok: true, id: data[0].id, ids: data.map(r => r.id) }
 }
 
 export default async function handler(req, res) {
@@ -50,6 +98,13 @@ export default async function handler(req, res) {
     else delete row.pin // blank on edit keeps the current PIN
   }
 
+  // "all" on create means one copy per branch, so each branch can still set
+  // its own price and stock.
+  if (action === 'create' && (table === 'menu_items' || table === 'categories')) {
+    const { status, ...body } = await createMenu(table, row, values?.category_name)
+    return res.status(status).json(body)
+  }
+
   let result
   if (action === 'create') {
     result = await db.from(table).insert(row).select('id').single()
@@ -64,6 +119,9 @@ export default async function handler(req, res) {
     result = await db.from(table).delete().eq('id', id)
   }
 
+  if (result.error?.code === '23505') {
+    return res.status(409).json({ message: table === 'staff' ? 'That username is already taken.' : 'That name or link is already in use.' })
+  }
   if (result.error) return res.status(500).json({ message: result.error.message })
   return res.status(200).json({ ok: true, id: result.data?.id ?? id })
 }

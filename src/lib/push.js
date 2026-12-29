@@ -3,11 +3,15 @@
 const webpush = require('web-push')
 const { createClient } = require('@supabase/supabase-js')
 
-webpush.setVapidDetails(
-  `mailto:${process.env.VAPID_EMAIL || 'admin@newyorkshawarma.example.com'}`,
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY
-)
+// Push is optional: without keys, orders must still go through
+const pushReady = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY)
+if (pushReady) {
+  webpush.setVapidDetails(
+    `mailto:${process.env.VAPID_EMAIL || 'admin@newyorkshawarma.example.com'}`,
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  )
+}
 
 function supabaseAdmin() {
   return createClient(
@@ -17,6 +21,7 @@ function supabaseAdmin() {
 }
 
 async function sendPushToSub(sub, payload) {
+  if (!pushReady) return
   const subscription = {
     endpoint: sub.endpoint,
     keys: { p256dh: sub.p256dh, auth: sub.auth },

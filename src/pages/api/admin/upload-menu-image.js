@@ -19,12 +19,12 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
   if (!(await requireStaff(req, res, ['admin']))) return
 
-  const form = formidable({ maxFileSize: 5 * 1024 * 1024 })
+  const form = formidable({ maxFileSize: 4 * 1024 * 1024 })
   let fields, files
   try {
     ;[fields, files] = await form.parse(req)
   } catch {
-    return res.status(400).json({ message: 'File too large or invalid (max 5 MB).' })
+    return res.status(400).json({ message: 'File too large or invalid (max 4 MB).' })
   }
 
   const menuItemId = Array.isArray(fields.menuItemId) ? fields.menuItemId[0] : fields.menuItemId

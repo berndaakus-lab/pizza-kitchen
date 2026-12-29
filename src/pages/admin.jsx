@@ -183,7 +183,28 @@ function StatCard({ icon, label, value, sub, color = 'orange' }) {
 }
 
 // ── Category Manager (image + name + description) ─────────────
-function CategoryImageManager({ categories, onUpdate }) {
+function CategoryImageManager({ categories, branches, onUpdate }) {
+  const [newName,   setNewName]   = useState('')
+  const [newBranch, setNewBranch] = useState('all')
+  const [adding,    setAdding]    = useState(false)
+  const [addError,  setAddError]  = useState('')
+
+  async function handleAddCategory(e) {
+    e.preventDefault()
+    if (!newName.trim()) return
+    setAdding(true)
+    setAddError('')
+    try {
+      const branch_id = branches.length > 1 ? newBranch : branches[0]?.id
+      await manage('categories', 'create', undefined, { name: newName.trim(), branch_id })
+      setNewName('')
+      onUpdate()
+    } catch (err) {
+      setAddError(err.message)
+    }
+    setAdding(false)
+  }
+
   const [open,      setOpen]      = useState(false)
   const [uploading, setUploading] = useState({}) // { [id]: bool }
   const [previews,  setPreviews]  = useState({}) // { [id]: localObjectURL }
@@ -261,6 +282,32 @@ function CategoryImageManager({ categories, onUpdate }) {
 
       {open && (
         <div className="border-t border-brand-muted divide-y divide-brand-muted">
+          <form onSubmit={handleAddCategory} className="px-4 py-3 space-y-2">
+            <div className="flex gap-2 flex-wrap">
+              <input
+                value={newName}
+                onChange={e => setNewName(e.target.value)}
+                placeholder="New category, e.g. Drinks"
+                aria-label="New category name"
+                className="flex-1 min-w-[140px] border border-gray-200 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
+              />
+              {branches.length > 1 && (
+                <select
+                  value={newBranch}
+                  onChange={e => setNewBranch(e.target.value)}
+                  aria-label="Branch for new category"
+                  className="border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold bg-white"
+                >
+                  <option value="all">All branches</option>
+                  {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                </select>
+              )}
+              <button type="submit" disabled={adding || !newName.trim()} className="text-xs font-bold bg-brand-primary text-white rounded-lg px-4 py-2 disabled:opacity-50">
+                {adding ? 'Adding…' : 'Add'}
+              </button>
+            </div>
+            {addError && <p className="text-red-500 text-[11px]">{addError}</p>}
+          </form>
           {categories.map(cat => {
             const preview = previews[cat.id]
             const imgSrc  = preview || cat.image
@@ -285,7 +332,12 @@ function CategoryImageManager({ categories, onUpdate }) {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-brand-dark truncate">{cat.name}</p>
+                    <p className="text-xs font-bold text-brand-dark truncate">
+                      {cat.name}
+                      {branches.length > 1 && (
+                        <span className="font-normal text-gray-400"> · {branches.find(b => b.id === cat.branch_id)?.name}</span>
+                      )}
+                    </p>
                     {cat.description && !isEditing && (
                       <p className="text-[11px] text-gray-400 truncate mt-0.5">{cat.description}</p>
                     )}
@@ -542,12 +594,22 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (!form.name.trim() || !form.price || !form.branch_id) return
+    if (!form.name.trim() || form.price === '' || !form.branch_id) return
     onSave(form)
   }
 
-  // Filter categories to current branch
+  const everyBranch = form.branch_id === 'all'
   const branchCats = categories.filter(c => c.branch_id === form.branch_id)
+  const categoryNames = [...new Set(categories.map(c => c.name))]
+
+  // Categories belong to a branch, so carry the choice across by name
+  function changeBranch(branchId) {
+    setForm(f => {
+      const name = f.branch_id === 'all' ? f.category_name : categories.find(c => c.id === f.category_id)?.name
+      const match = categories.find(c => c.branch_id === branchId && c.name === name)
+      return { ...f, branch_id: branchId, category_name: name ?? '', category_id: match?.id ?? '' }
+    })
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center" onClick={onClose}>
@@ -569,13 +631,17 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Branch *</label>
               <select
                 value={form.branch_id}
-                onChange={e => set('branch_id', e.target.value)}
+                onChange={e => changeBranch(e.target.value)}
                 className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
                 required
               >
                 <option value="">Select branch…</option>
+                {isNew && <option value="all">All branches</option>}
                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
+              {everyBranch && (
+                <p className="text-[11px] text-gray-400 mt-1">Adds this item to every branch. Edit price or stock per branch afterwards.</p>
+              )}
             </div>
           )}
 
@@ -619,14 +685,17 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Category</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Category *</label>
               <select
-                value={form.category_id ?? ''}
-                onChange={e => set('category_id', e.target.value)}
+                value={(everyBranch ? form.category_name : form.category_id) ?? ''}
+                onChange={e => set(everyBranch ? 'category_name' : 'category_id', e.target.value)}
                 className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
+                required
               >
-                <option value="">None</option>
-                {branchCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                <option value="">Select…</option>
+                {everyBranch
+                  ? categoryNames.map(n => <option key={n} value={n}>{n}</option>)
+                  : branchCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
           </div>
@@ -683,7 +752,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
                   <p className="text-[10px] text-gray-400">Preview only — photo will upload after saving.</p>
                 )}
                 {imgError && <p className="text-[11px] text-red-500">{imgError}</p>}
-                <p className="text-[10px] text-gray-400">JPG, PNG or WebP · max 5 MB</p>
+                <p className="text-[10px] text-gray-400">JPG, PNG or WebP · max 4 MB</p>
               </div>
             </div>
           </div>
@@ -1029,17 +1098,17 @@ export default function AdminPage() {
     if (menuBranch !== 'all') query = query.eq('branch_id', menuBranch)
     if (menuSearch.trim()) query = query.ilike('name', `%${menuSearch.trim()}%`)
     const { data, count } = await query
+    // Deleting the last item on a page would otherwise leave it empty
+    if (menuPage > 0 && !data?.length) { setMenuPage(p => p - 1); return }
     setMenuItems(data ?? [])
     setMenuTotal(count ?? 0)
     setMenuLoading(false)
   }, [menuPage, menuBranch, menuSearch])
 
   const fetchCategories = useCallback(async () => {
-    let query = supabase.from('categories').select('id, name, description, branch_id, image, sort_order').order('sort_order')
-    if (menuBranch !== 'all') query = query.eq('branch_id', menuBranch)
-    const { data } = await query
+    const { data } = await supabase.from('categories').select('id, name, description, branch_id, image, sort_order').order('sort_order')
     setCategories(data ?? [])
-  }, [menuBranch])
+  }, [])
 
   const fetchReviews = useCallback(async () => {
     if (!isAdmin) return
@@ -1183,7 +1252,7 @@ export default function AdminPage() {
   }
 
   async function handleBranchDelete(id) {
-    if (!confirm('Delete this branch? This cannot be undone.')) return
+    if (!confirm('Delete this branch and its whole menu? This cannot be undone.')) return
     await manageOrAlert('branches', 'delete', id)
     fetchBranches()
   }
@@ -1198,7 +1267,8 @@ export default function AdminPage() {
       is_available:      formData.is_available,
       is_popular:        formData.is_popular,
       sort_order:        parseInt(formData.sort_order) || 0,
-      category_id:       formData.category_id || null,
+      category_id:       formData.branch_id === 'all' ? null : (formData.category_id || null),
+      category_name:     formData.category_name,
       branch_id:         formData.branch_id,
       wait_time_minutes: parseInt(formData.wait_time_minutes) || 30,
     }
@@ -1207,20 +1277,28 @@ export default function AdminPage() {
         await manage('menu_items', 'update', formData.id, payload)
       } else {
         const inserted = await manage('menu_items', 'create', undefined, payload)
-        // Upload the pending image file now that we have a real id
+        // Upload the pending image now that we have real ids
         if (formData._pendingImageFile) {
-          const fd = new FormData()
-          fd.append('menuItemId', inserted.id)
-          fd.append('file', formData._pendingImageFile)
-          await staffApi('/api/admin/upload-menu-image', fd)
+          try {
+            for (const id of inserted.ids) {
+              const fd = new FormData()
+              fd.append('menuItemId', id)
+              fd.append('file', formData._pendingImageFile)
+              await staffApi('/api/admin/upload-menu-image', fd)
+            }
+          } catch (err) {
+            alert('The item was saved, but the photo did not upload: ' + err.message)
+          }
         }
       }
+      setMenuForm(null)
     } catch (err) {
+      // Keep the form open so nothing typed is lost
       alert(err.message)
     }
     setFormSaving(false)
-    setMenuForm(null)
     fetchMenuItems()
+    fetchCategories()
   }
 
   async function handleMenuDelete(id) {
@@ -1259,7 +1337,7 @@ export default function AdminPage() {
       username:  form.username.trim().toLowerCase(),
       pin:       form.pin,
       role:      form.role,
-      is_active: true,
+      is_active: form.is_active ?? true,
       branch_id: form.branch_id || null,
     }
     try {
@@ -1342,7 +1420,10 @@ export default function AdminPage() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => activeTab === 'orders' ? fetchOrders() : activeTab === 'reviews' ? fetchReviews() : fetchMenuItems()}
+                onClick={() => ({
+                  orders: fetchOrders, reviews: fetchReviews, staff: fetchStaff, promos: fetchPromos, branches: fetchBranches,
+                  menu: () => { fetchMenuItems(); fetchCategories() },
+                })[activeTab]()}
                 className={`w-9 h-9 rounded-xl bg-brand-muted flex items-center justify-center ${refreshing ? 'animate-spin' : ''}`}
               >
                 <RefreshCw size={16} className="text-brand-dark" />
@@ -1800,9 +1881,11 @@ export default function AdminPage() {
               </div>
 
               {/* Category image manager */}
-              {categories.length > 0 && (
-                <CategoryImageManager categories={categories} onUpdate={() => { fetchCategories(); fetchMenuItems() }} />
-              )}
+              <CategoryImageManager
+                categories={menuBranch === 'all' ? categories : categories.filter(c => c.branch_id === menuBranch)}
+                branches={branches}
+                onUpdate={() => { fetchCategories(); fetchMenuItems() }}
+              />
 
               {/* Count + pagination info */}
               {menuTotal > 0 && (
@@ -1935,7 +2018,6 @@ export default function AdminPage() {
               {staffError && (
                 <div className="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 text-sm text-red-600 font-semibold">
                   ⚠️ {staffError}
-                  <p className="text-xs font-normal mt-1 text-red-400">Make sure the staff table SQL has been run in Supabase.</p>
                 </div>
               )}
 
