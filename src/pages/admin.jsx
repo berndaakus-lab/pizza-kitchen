@@ -48,7 +48,13 @@ function formatDate(ts) {
 }
 
 // ── Export helpers ────────────────────────────────────────────
-function ordersToRows(orders, branchName = '') {
+// Order times are stored in UTC, which is Ghana time (GMT). The end is exclusive:
+// the minute after the chosen one, so orders late in that minute are included.
+const exportStart = (date, time) => `${date}T${time || '00:00'}:00Z`
+const exportEnd = (date, time) =>
+  new Date(new Date(`${date}T${time || '23:59'}:00Z`).getTime() + 60000).toISOString()
+
+function ordersToRows(orders, branches = []) {
   return orders.map(o => ({
     'Order ID':      `#${String(o.id).slice(-6).toUpperCase()}`,
     'Date':          new Date(o.created_at).toLocaleDateString('en-GH'),
@@ -60,7 +66,8 @@ function ordersToRows(orders, branchName = '') {
     'Total (GH₵)':   Number(o.total_amount).toFixed(2),
     'Status':        o.status,
     'Channel':       o.payment_channel ?? '',
-    'Branch':        branchName || o.branch_id || '',
+    'Payment Problem': o.payment_failure_reason ?? '',
+    'Branch':        branches.find(b => b.id === o.branch_id)?.name ?? '',
     'Delivered By':  o.delivered_by ?? '',
     'Delivered At':  o.delivered_at ? new Date(o.delivered_at).toLocaleTimeString('en-GH', { hour: '2-digit', minute: '2-digit' }) : '',
     'Actioned By':   o.actioned_by ?? '',
@@ -182,10 +189,34 @@ function StatCard({ icon, label, value, sub, color = 'orange' }) {
   )
 }
 
+// ── Branch tick boxes ─────────────────────────────────────────
+// `locked` is the branch being edited: always ticked.
+function BranchPicker({ branches, selected, locked, onChange }) {
+  const all = branches.every(b => selected.includes(b.id))
+  const toggle = id => onChange(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id])
+  return (
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-2 text-sm font-extrabold">
+        <input type="checkbox" checked={all} onChange={() => onChange(all ? (locked ? [locked] : []) : branches.map(b => b.id))} />
+        All branches
+      </label>
+      {branches.map(b => (
+        <label key={b.id} className="flex items-center gap-2 text-sm font-semibold pl-4">
+          <input type="checkbox" checked={selected.includes(b.id)} disabled={b.id === locked} onChange={() => toggle(b.id)} />
+          {b.name}
+        </label>
+      ))}
+    </div>
+  )
+}
+
 // ── Category Manager (image + name + description) ─────────────
 function CategoryImageManager({ categories, branches, onUpdate }) {
   const [newName,   setNewName]   = useState('')
-  const [newBranch, setNewBranch] = useState('all')
+  const [newPicked, setNewPicked] = useState(null) // null = every branch
+  const [also,      setAlso]      = useState({}) // { [id]: [other branches that get the same change] }
+  const newBranchIds = newPicked ?? branches.map(b => b.id)
+  const targets = cat => [cat.branch_id, ...(also[cat.id] ?? [])]
   const [adding,    setAdding]    = useState(false)
   const [addError,  setAddError]  = useState('')
 
@@ -195,8 +226,8 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
     setAdding(true)
     setAddError('')
     try {
-      const branch_id = branches.length > 1 ? newBranch : branches[0]?.id
-      await manage('categories', 'create', undefined, { name: newName.trim(), branch_id })
+      const branch_ids = branches.length > 1 ? newBranchIds : [branches[0]?.id]
+      await manage('categories', 'create', undefined, { name: newName.trim(), branch_ids })
       setNewName('')
       onUpdate()
     } catch (err) {
@@ -241,7 +272,10 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
       const form = new FormData()
       form.append('categoryId', cat.id)
       form.append('file', file)
-      await staffApi('/api/admin/upload-category-image', form)
+      const data = await staffApi('/api/admin/upload-category-image', form)
+      if (also[cat.id]?.length) {
+        await staffApi('/api/admin/update-category', { categoryId: cat.id, image: data.imageUrl, branchIds: targets(cat) })
+      }
       onUpdate()
     } catch (err) {
       setImgErrors(p => ({ ...p, [cat.id]: err.message }))
@@ -260,6 +294,7 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
         categoryId:  editing.id,
         name:        editing.name,
         description: editing.description,
+        branchIds:   targets(categories.find(c => c.id === editing.id)),
       })
       onUpdate()
       setEditing(null)
@@ -291,21 +326,13 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
                 aria-label="New category name"
                 className="flex-1 min-w-[140px] border border-gray-200 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
               />
-              {branches.length > 1 && (
-                <select
-                  value={newBranch}
-                  onChange={e => setNewBranch(e.target.value)}
-                  aria-label="Branch for new category"
-                  className="border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold bg-white"
-                >
-                  <option value="all">All branches</option>
-                  {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
-              )}
-              <button type="submit" disabled={adding || !newName.trim()} className="text-xs font-bold bg-brand-primary text-white rounded-lg px-4 py-2 disabled:opacity-50">
+              <button type="submit" disabled={adding || !newName.trim() || (branches.length > 1 && !newBranchIds.length)} className="text-xs font-bold bg-brand-primary text-white rounded-lg px-4 py-2 disabled:opacity-50">
                 {adding ? 'Adding…' : 'Add'}
               </button>
             </div>
+            {branches.length > 1 && (
+              <BranchPicker branches={branches} selected={newBranchIds} onChange={setNewPicked} />
+            )}
             {addError && <p className="text-red-500 text-[11px]">{addError}</p>}
           </form>
           {categories.map(cat => {
@@ -369,6 +396,22 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
                     )}
                   </div>
                 </div>
+
+                {branches.length > 1 && (
+                  <details className="text-xs">
+                    <summary className="cursor-pointer font-semibold text-gray-500">
+                      Photo and text changes apply to: {targets(cat).length === 1 ? 'this branch only' : `${targets(cat).length} branches`}
+                    </summary>
+                    <div className="pt-2">
+                      <BranchPicker
+                        branches={branches}
+                        selected={targets(cat)}
+                        locked={cat.branch_id}
+                        onChange={ids => setAlso(p => ({ ...p, [cat.id]: ids.filter(id => id !== cat.branch_id) }))}
+                      />
+                    </div>
+                  </details>
+                )}
 
                 {/* Inline text editor */}
                 {isEditing && (
@@ -475,6 +518,9 @@ function OrderModal({ order, onClose, onStatusChange, onAddTime }) {
           {order.actioned_by && (
             <Row label="Actioned by" value={`${order.actioned_by}${order.actioned_at ? ' · ' + formatTime(order.actioned_at) : ''}`} />
           )}
+          {order.payment_failure_reason && (
+            <Row label="Payment problem" value={order.payment_failure_reason} />
+          )}
         </div>
 
         {/* Special instructions */}
@@ -559,6 +605,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
   const [form,        setForm]        = useState(item)
   const [imgUploading, setImgUploading] = useState(false)
   const [imgError,    setImgError]    = useState('')
+  const [branchIds,   setBranchIds]   = useState(item.branch_id ? [item.branch_id] : [])
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
 
@@ -594,21 +641,21 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (!form.name.trim() || form.price === '' || !form.branch_id) return
-    onSave(form)
+    if (!form.name.trim() || form.price === '' || !form.branch_id || !branchIds.length) return
+    onSave(form, branchIds)
   }
 
-  const everyBranch = form.branch_id === 'all'
   const branchCats = categories.filter(c => c.branch_id === form.branch_id)
-  const categoryNames = [...new Set(categories.map(c => c.name))]
 
-  // Categories belong to a branch, so carry the choice across by name
-  function changeBranch(branchId) {
-    setForm(f => {
-      const name = f.branch_id === 'all' ? f.category_name : categories.find(c => c.id === f.category_id)?.name
-      const match = categories.find(c => c.branch_id === branchId && c.name === name)
-      return { ...f, branch_id: branchId, category_name: name ?? '', category_id: match?.id ?? '' }
-    })
+  // The category list comes from one "home" branch: the dish's own when editing,
+  // otherwise one of the ticked ones. Carry the choice across by name.
+  function pickBranches(ids) {
+    setBranchIds(ids)
+    if (ids.includes(form.branch_id)) return
+    const home = ids[0] ?? ''
+    const name = categories.find(c => c.id === form.category_id)?.name
+    const match = categories.find(c => c.branch_id === home && c.name === name)
+    setForm(f => ({ ...f, branch_id: home, category_id: match?.id ?? '' }))
   }
 
   return (
@@ -625,23 +672,19 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Branch (only shown if multiple exist) */}
+          {/* Branches (only shown if multiple exist) */}
           {branches.length > 1 && (
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Branch *</label>
-              <select
-                value={form.branch_id}
-                onChange={e => changeBranch(e.target.value)}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
-                required
-              >
-                <option value="">Select branch…</option>
-                {isNew && <option value="all">All branches</option>}
-                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-              {everyBranch && (
-                <p className="text-[11px] text-gray-400 mt-1">Adds this item to every branch. Edit price or stock per branch afterwards.</p>
+              <p className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Branches *</p>
+              <div className="border-2 border-gray-200 rounded-xl px-3 py-2.5">
+                <BranchPicker branches={branches} selected={branchIds} locked={isNew ? null : item.branch_id} onChange={pickBranches} />
+              </div>
+              {!isNew && branchIds.length > 1 && (
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Ticked branches get these details (added if they don&apos;t have the dish). Each keeps its own Available setting.
+                </p>
               )}
+              {branchIds.length === 0 && <p className="text-[11px] text-red-500 mt-1">Tick at least one branch.</p>}
             </div>
           )}
 
@@ -687,15 +730,13 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
             <div>
               <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wider">Category *</label>
               <select
-                value={(everyBranch ? form.category_name : form.category_id) ?? ''}
-                onChange={e => set(everyBranch ? 'category_name' : 'category_id', e.target.value)}
+                value={form.category_id ?? ''}
+                onChange={e => set('category_id', e.target.value)}
                 className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-primary bg-white"
                 required
               >
                 <option value="">Select…</option>
-                {everyBranch
-                  ? categoryNames.map(n => <option key={n} value={n}>{n}</option>)
-                  : branchCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {branchCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
           </div>
@@ -974,6 +1015,15 @@ export default function AdminPage() {
   const [exporting,     setExporting]     = useState(false)
   const [exportFrom,    setExportFrom]    = useState('')
   const [exportTo,      setExportTo]      = useState('')
+  const [exportFromTime, setExportFromTime] = useState('')
+  const [exportToTime,   setExportToTime]   = useState('')
+  const [exportBranch,   setExportBranch]   = useState('all')
+  const [viewTo,         setViewTo]         = useState(() => new Date().toISOString().split('T')[0])
+  const [viewFromTime,   setViewFromTime]   = useState('')
+  const [viewToTime,     setViewToTime]     = useState('')
+  const [ordersError,    setOrdersError]    = useState('')
+  const [visibleOrders,  setVisibleOrders]  = useState(100)
+  const ordersRequest = useRef(0)      // only the newest load may update the screen
   const exportRef = useRef(null)
 
   // Close export dropdown on outside click
@@ -986,52 +1036,47 @@ export default function AdminPage() {
   }, [])
 
   async function handleExport(type) {
+    let start = null, end = null, period = 'ALL', empty = 'No orders found.'
+
+    if (type === 'day') {
+      start = exportStart(activeDate)
+      end = exportEnd(activeDate)
+      period = activeDate
+      empty = 'No orders for this day.'
+    } else if (type === 'month') {
+      const [y, m] = activeDate.split('-')
+      const lastDay = String(new Date(y, m, 0).getDate()).padStart(2, '0')
+      start = exportStart(`${y}-${m}-01`)
+      end = exportEnd(`${y}-${m}-${lastDay}`)
+      period = `${y}-${m}`
+      empty = 'No orders for this month.'
+    } else if (type === 'range') {
+      if (!exportFrom || !exportTo) { alert('Please select both a start and end date.'); return }
+      start = exportStart(exportFrom, exportFromTime)
+      end = exportEnd(exportTo, exportToTime)
+      if (new Date(start) >= new Date(end)) { alert('The start must be before the end.'); return }
+      const stamp = (d, t) => t ? `${d}_${t.replace(':', '')}` : d
+      period = `${stamp(exportFrom, exportFromTime)}_to_${stamp(exportTo, exportToTime)}`
+      empty = 'No orders in this range.'
+    }
+
     setExportOpen(false)
     setExporting(true)
 
-    const branchLabel = branches.find(b => b.id === (currentUser?.branch_id || branchFilter))?.name ?? ''
+    // Staff tied to a branch always export that branch.
+    const branchId = currentUser?.branch_id || (exportBranch !== 'all' ? exportBranch : null)
+    const branchName = branchId ? branches.find(b => b.id === branchId)?.name : null
+    const branchPart = branchName ? `${branchName.replace(/[^a-z0-9]+/gi, '-')}_` : branchId ? '' : 'All-Branches_'
 
-    async function fetchRange(start, end) {
-      try {
-        const data = await staffApi('/api/admin/orders', {
-          from: start, to: end, branchId: currentUser?.branch_id || branchFilter,
-        })
-        return data.orders
-      } catch (err) {
-        alert(err.message)
-        return []
-      }
+    try {
+      const { orders: all } = await staffApi('/api/admin/orders', { from: start, before: end, branchId })
+      if (!all.length) alert(empty)
+      else downloadExcel(ordersToRows(all, branches), `NYS_Orders_${branchPart}${period}.xlsx`)
+    } catch (err) {
+      alert(`Export failed: ${err.message}`)
+    } finally {
+      setExporting(false)
     }
-
-    if (type === 'day') {
-      const rows = ordersToRows(orders, branchLabel)
-      if (!rows.length) { alert('No orders for this day.'); setExporting(false); return }
-      downloadExcel(rows, `NYS_Orders_${selectedDate}.xlsx`)
-
-    } else if (type === 'month') {
-      const [y, m] = selectedDate.split('-')
-      const lastDay = new Date(y, m, 0).getDate()
-      const data = await fetchRange(`${y}-${m}-01T00:00:00Z`, `${y}-${m}-${String(lastDay).padStart(2,'0')}T23:59:59Z`)
-      const rows = ordersToRows(data, branchLabel)
-      if (!rows.length) { alert('No orders for this month.'); setExporting(false); return }
-      downloadExcel(rows, `NYS_Orders_${y}-${m}.xlsx`)
-
-    } else if (type === 'range') {
-      if (!exportFrom || !exportTo) { alert('Please select both a start and end date.'); setExporting(false); return }
-      if (exportFrom > exportTo)    { alert('Start date must be before end date.');      setExporting(false); return }
-      const data = await fetchRange(`${exportFrom}T00:00:00Z`, `${exportTo}T23:59:59Z`)
-      const rows = ordersToRows(data, branchLabel)
-      if (!rows.length) { alert('No orders in this date range.'); setExporting(false); return }
-      downloadExcel(rows, `NYS_Orders_${exportFrom}_to_${exportTo}.xlsx`)
-
-    } else if (type === 'all') {
-      const data = await fetchRange(null, null)
-      const rows = ordersToRows(data, branchLabel)
-      if (!rows.length) { alert('No orders found.'); setExporting(false); return }
-      downloadExcel(rows, `NYS_Orders_ALL.xlsx`)
-    }
-
-    setExporting(false)
   }
 
   const logout = useCallback(() => {
@@ -1070,29 +1115,59 @@ export default function AdminPage() {
   const todayGMT = new Date().toISOString().split('T')[0]
   const activeDate = isStaffOrDelivery ? todayGMT : selectedDate
 
-  const fetchOrders = useCallback(async () => {
-    setRefreshing(true)
-    const date  = (currentUser?.role === 'staff' || currentUser?.role === 'delivery')
-      ? new Date().toISOString().split('T')[0]
-      : selectedDate
-    const start = `${date}T00:00:00Z`
-    const end   = `${date}T23:59:59Z`
+  // The period shown on screen. Empty start/end means the filter isn't valid yet.
+  let viewStart = '', viewEnd = '', viewError = ''
+  if (isStaffOrDelivery) {
+    viewStart = exportStart(todayGMT)
+    viewEnd = exportEnd(todayGMT)
+  } else if (!selectedDate || !viewTo) {
+    viewError = 'Choose both a From and a To date.'
+  } else {
+    viewStart = exportStart(selectedDate, viewFromTime)
+    viewEnd = exportEnd(viewTo, viewToTime)
+    if (new Date(viewStart) >= new Date(viewEnd)) {
+      viewError = 'The From time must be before the To time.'
+      viewStart = viewEnd = ''
+    }
+  }
 
-    try {
-      const data = await staffApi('/api/admin/orders', { from: start, to: end, branchId: branchFilter })
-      setOrders(data.orders)
+  // New filter: clear the old list so it's never shown under the new period.
+  useEffect(() => {
+    setOrders([])
+    setOrdersError('')
+    setLoading(true)
+    setVisibleOrders(100)
+  }, [viewStart, viewEnd, branchFilter])
+
+  const fetchOrders = useCallback(async () => {
+    const request = ++ordersRequest.current
+    if (!viewStart) {
+      setOrders([])
       setLoading(false)
+      setRefreshing(false)
+      return
+    }
+    setRefreshing(true)
+    try {
+      const data = await staffApi('/api/admin/orders', { from: viewStart, before: viewEnd, branchId: branchFilter })
+      if (request !== ordersRequest.current) return
+      setOrders(data.orders)
+      setOrdersError('')
     } catch (err) {
       console.error('[admin] could not load orders:', err.message)
+      if (request === ordersRequest.current) setOrdersError('Could not load orders. Check your connection and refresh.')
     }
-    setRefreshing(false)
-  }, [selectedDate, branchFilter, currentUser])
+    if (request === ordersRequest.current) {
+      setLoading(false)
+      setRefreshing(false)
+    }
+  }, [viewStart, viewEnd, branchFilter, currentUser])
 
   const fetchMenuItems = useCallback(async () => {
     setMenuLoading(true)
     let query = supabase
       .from('menu_items')
-      .select('id, name, description, price, image, is_available, is_popular, sort_order, branch_id, category_id, categories(name)', { count: 'exact' })
+      .select('id, name, description, price, image, is_available, is_popular, sort_order, wait_time_minutes, branch_id, category_id, categories(name)', { count: 'exact' })
       .order('sort_order')
       .range(menuPage * MENU_PAGE_SIZE, menuPage * MENU_PAGE_SIZE + MENU_PAGE_SIZE - 1)
     if (menuBranch !== 'all') query = query.eq('branch_id', menuBranch)
@@ -1257,7 +1332,7 @@ export default function AdminPage() {
     fetchBranches()
   }
 
-  async function handleMenuSave(formData) {
+  async function handleMenuSave(formData, branchIds) {
     setFormSaving(true)
     const payload = {
       name:              formData.name.trim(),
@@ -1267,10 +1342,10 @@ export default function AdminPage() {
       is_available:      formData.is_available,
       is_popular:        formData.is_popular,
       sort_order:        parseInt(formData.sort_order) || 0,
-      category_id:       formData.branch_id === 'all' ? null : (formData.category_id || null),
-      category_name:     formData.category_name,
+      category_id:       formData.category_id || null,
       branch_id:         formData.branch_id,
       wait_time_minutes: parseInt(formData.wait_time_minutes) || 30,
+      branch_ids:        branchIds,
     }
     try {
       if (formData.id) {
@@ -1401,7 +1476,21 @@ export default function AdminPage() {
   const pendingOrders = orders.filter(o => o.status === 'pending' || o.status === 'awaiting_payment')
   const failedOrders  = orders.filter(o => o.status === 'failed' || o.status === 'cancelled')
 
-  const isToday = selectedDate === new Date().toISOString().split('T')[0]
+  const isToday = isStaffOrDelivery ||
+    (selectedDate === todayGMT && viewTo === todayGMT && !viewFromTime && !viewToTime)
+  const shortDate = d => d ? formatDate(d + 'T12:00:00') : '—'
+  const sameDay = selectedDate === viewTo
+  const viewLabel = isToday ? 'Today'
+    : sameDay && !viewFromTime && !viewToTime ? shortDate(selectedDate)
+    : sameDay ? `${shortDate(selectedDate)}, ${viewFromTime || '00:00'} – ${viewToTime || '23:59'}`
+    : `${shortDate(selectedDate)}${viewFromTime ? ` ${viewFromTime}` : ''} – ${shortDate(viewTo)}${viewToTime ? ` ${viewToTime}` : ''}`
+
+  function resetViewToToday() {
+    setSelectedDate(todayGMT)
+    setViewTo(todayGMT)
+    setViewFromTime('')
+    setViewToTime('')
+  }
 
   return (
     <>
@@ -1576,37 +1665,55 @@ export default function AdminPage() {
           {activeTab === 'orders' && <>
 
           {/* Date picker + Export */}
-          <div className="flex items-center gap-2">
-            {/* Staff and delivery are locked to today — hide the date picker */}
+          <div className="flex items-start gap-2">
+            {/* Staff and delivery are locked to today — hide the date pickers */}
             {isStaffOrDelivery ? (
               <div className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-2.5 bg-gray-50 text-sm font-semibold text-gray-500 text-center">
                 📅 Today only
               </div>
             ) : (
-              <>
-                <div className="relative flex-1">
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={e => setSelectedDate(e.target.value)}
-                    className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 font-semibold text-sm outline-none focus:border-brand-primary appearance-none bg-white"
-                  />
-                </div>
-                {!isToday && (
-                  <button
-                    onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                    className="px-3 py-2.5 bg-brand-primary text-white text-sm font-bold rounded-xl flex-shrink-0"
-                  >
-                    Today
-                  </button>
-                )}
-              </>
+              <div className="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-2">
+                {[
+                  ['From', selectedDate, viewFromTime, setViewFromTime, v => { setSelectedDate(v); if (v && viewTo && v > viewTo) setViewTo(v) }],
+                  ['To', viewTo, viewToTime, setViewToTime, v => { setViewTo(v); if (v && selectedDate && v < selectedDate) setSelectedDate(v) }],
+                ].map(([label, date, time, setTime, setDate]) => (
+                  <div key={label} className="grid grid-cols-[2.5rem_minmax(0,1fr)_6.5rem] gap-1.5 items-center">
+                    <span className="text-xs font-bold text-gray-500">{label}</span>
+                    <input
+                      type="date"
+                      aria-label={`View ${label} date`}
+                      value={date}
+                      onChange={e => setDate(e.target.value)}
+                      className="min-w-0 border-2 border-gray-200 rounded-xl px-2 py-2 font-semibold text-xs outline-none focus:border-brand-primary bg-white"
+                    />
+                    <input
+                      type="time"
+                      aria-label={`View ${label} time`}
+                      value={time}
+                      onChange={e => setTime(e.target.value)}
+                      className="min-w-0 border-2 border-gray-200 rounded-xl px-2 py-2 font-semibold text-xs outline-none focus:border-brand-primary bg-white"
+                    />
+                  </div>
+                ))}
+              </div>
             )}
             {/* Export button — admin only */}
             {isAdmin && (
               <div className="relative flex-shrink-0" ref={exportRef}>
                 <button
-                  onClick={() => setExportOpen(o => !o)}
+                  onClick={() => {
+                    if (!exportOpen) {
+                      setExportBranch(branchFilter)
+                      // Start the custom range from what's on screen.
+                      if (!isStaffOrDelivery) {
+                        setExportFrom(selectedDate)
+                        setExportFromTime(viewFromTime)
+                        setExportTo(viewTo)
+                        setExportToTime(viewToTime)
+                      }
+                    }
+                    setExportOpen(o => !o)
+                  }}
                   disabled={exporting}
                   className="flex items-center gap-1.5 px-3 py-2.5 bg-white border-2 border-gray-200 text-brand-dark font-bold text-sm rounded-xl active:bg-gray-50 disabled:opacity-50"
                   title="Export report"
@@ -1619,8 +1726,29 @@ export default function AdminPage() {
                 </button>
 
                 {exportOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-brand-muted z-50 overflow-hidden">
+                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[80vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-brand-muted z-50">
                     <p className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 px-4 pt-3 pb-1">Export as Excel</p>
+
+                    {/* Branch applies to every export option below */}
+                    <div className="px-4 pt-1 pb-3">
+                      <label htmlFor="export-branch" className="block text-xs font-bold text-brand-dark mb-1">Branch</label>
+                      {currentUser?.branch_id ? (
+                        <p id="export-branch" className="border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold bg-gray-50 text-gray-500">
+                          {branches.find(b => b.id === currentUser.branch_id)?.name ?? 'Your Branch'}
+                        </p>
+                      ) : (
+                        <select
+                          id="export-branch"
+                          value={exportBranch}
+                          onChange={e => setExportBranch(e.target.value)}
+                          className="w-full border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold bg-white outline-none focus:border-brand-primary"
+                        >
+                          <option value="all">All branches</option>
+                          {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        </select>
+                      )}
+                    </div>
+                    <div className="border-t border-gray-100" />
 
                     <button
                       onClick={() => handleExport('day')}
@@ -1649,23 +1777,41 @@ export default function AdminPage() {
                     {/* Custom date range */}
                     <div className="px-4 py-3 space-y-2">
                       <p className="text-xs font-bold text-brand-dark flex items-center gap-1.5">
-                        <FileSpreadsheet size={14} className="text-brand-primary" /> Custom Date Range
+                        <FileSpreadsheet size={14} className="text-brand-primary" /> Custom Date &amp; Time Range
                       </p>
-                      <div className="flex gap-2 items-center">
+                      <div className="grid grid-cols-[2.5rem_1fr_6.5rem] gap-1.5 items-center">
+                        <span className="text-xs text-gray-400">From</span>
                         <input
                           type="date"
+                          aria-label="From date"
                           value={exportFrom}
                           onChange={e => setExportFrom(e.target.value)}
-                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
+                          className="min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
                         />
-                        <span className="text-xs text-gray-400 flex-shrink-0">to</span>
+                        <input
+                          type="time"
+                          aria-label="From time"
+                          value={exportFromTime}
+                          onChange={e => setExportFromTime(e.target.value)}
+                          className="min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
+                        />
+                        <span className="text-xs text-gray-400">To</span>
                         <input
                           type="date"
+                          aria-label="To date"
                           value={exportTo}
                           onChange={e => setExportTo(e.target.value)}
-                          className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
+                          className="min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
+                        />
+                        <input
+                          type="time"
+                          aria-label="To time"
+                          value={exportToTime}
+                          onChange={e => setExportToTime(e.target.value)}
+                          className="min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus:border-brand-primary"
                         />
                       </div>
+                      <p className="text-[10px] text-gray-400">Leave the times empty to include the whole day.</p>
                       <button
                         onClick={() => handleExport('range')}
                         className="w-full bg-brand-primary text-white text-xs font-extrabold rounded-lg py-2 active:bg-brand-primary transition-colors"
@@ -1695,6 +1841,22 @@ export default function AdminPage() {
               </div>
             )}
           </div>
+
+          {!isStaffOrDelivery && (viewError || !isToday) && (
+            <div className="flex items-center justify-between gap-2">
+              <p className={`text-xs font-semibold ${viewError ? 'text-red-500' : 'text-gray-500'}`}>
+                {viewError || `Showing ${viewLabel}`}
+              </p>
+              {!isToday && (
+                <button
+                  onClick={resetViewToToday}
+                  className="px-3 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-xl flex-shrink-0"
+                >
+                  Today
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Branch filter — admin sees switcher; staff sees their locked branch label */}
           {currentUser?.branch_id ? (
@@ -1732,7 +1894,7 @@ export default function AdminPage() {
               icon={<ShoppingBag size={18} />}
               label="Total Orders"
               value={orders.length}
-              sub={isToday ? 'Today' : formatDate(selectedDate + 'T00:00:00')}
+              sub={viewLabel}
               color="orange"
             />
             <StatCard
@@ -1775,6 +1937,10 @@ export default function AdminPage() {
             ))}
           </div>
 
+          {ordersError && (
+            <p role="alert" className="bg-red-50 text-red-600 text-sm font-semibold rounded-xl px-4 py-3">{ordersError}</p>
+          )}
+
           {/* Orders list */}
           {loading ? (
             <div className="space-y-3">
@@ -1785,11 +1951,11 @@ export default function AdminPage() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-16">
               <ShoppingBag size={40} className="text-gray-200 mx-auto mb-3" />
-              <p className="text-gray-400 font-semibold">No orders for this day</p>
+              <p className="text-gray-400 font-semibold">No orders for this period</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-              {filtered.map(order => (
+              {filtered.slice(0, visibleOrders).map(order => (
                 <button
                   key={order.id}
                   onClick={() => setSelectedOrder(order)}
@@ -1820,6 +1986,14 @@ export default function AdminPage() {
                   </div>
                 </button>
               ))}
+              {filtered.length > visibleOrders && (
+                <button
+                  onClick={() => setVisibleOrders(n => n + 100)}
+                  className="w-full py-3 rounded-2xl text-sm font-bold bg-white border border-gray-200 text-gray-600"
+                >
+                  Show more ({filtered.length - visibleOrders} left)
+                </button>
+              )}
             </div>
           )}
 

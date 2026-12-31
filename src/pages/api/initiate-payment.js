@@ -2,6 +2,11 @@ import axios from 'axios'
 import { db } from '../../lib/server/db'
 import { readToken } from '../../lib/server/session'
 import { toPaystackAmount, detectNetwork } from '../../api/paystack'
+import { markFailed } from '../../lib/server/payments'
+
+// A network error or a Paystack server error: we don't know whether the charge
+// was created, so it must not be treated as a refusal.
+const isUncertain = err => !err.response || err.response.status >= 500
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -31,55 +36,72 @@ export default async function handler(req, res) {
   const pesewas = toPaystackAmount(amount)
   const email   = `${cleanPhone}@${process.env.PAYSTACK_EMAIL_DOMAIN || 'newyorkshawarma.example.com'}` // Paystack requires email
 
-  try {
-    const paystackRes = await axios.post(
-      'https://api.paystack.co/charge',
-      {
-        amount:   pesewas,
-        email,
-        currency: 'GHS',
-        mobile_money: {
-          phone:   cleanPhone,
-          provider: network,
-        },
-        reference,
-        metadata: {
-          order_id:      orderId,
-          customer_name: customerName,
-          custom_fields: [
-            { display_name: 'Customer Name', variable_name: 'customer_name', value: customerName },
-            { display_name: 'Order ID',      variable_name: 'order_id',      value: String(orderId) },
-          ],
-        },
+  const charge = () => axios.post(
+    'https://api.paystack.co/charge',
+    {
+      amount:   pesewas,
+      email,
+      currency: 'GHS',
+      mobile_money: {
+        phone:   cleanPhone,
+        provider: network,
       },
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    )
-
-    const data = paystackRes.data
-    if (!data.status) {
-      throw new Error(data.message || 'Paystack charge initiation failed.')
-    }
-
-    const chargeStatus = data.data?.status
-    const requiresOtp  = chargeStatus === 'send_otp'
-
-    return res.status(200).json({
-      success:     true,
       reference,
-      requiresOtp,
-      message:     data.data?.display_text || 'Payment prompt sent to your phone.',
-    })
+      metadata: {
+        order_id:      orderId,
+        customer_name: customerName,
+        custom_fields: [
+          { display_name: 'Customer Name', variable_name: 'customer_name', value: customerName },
+          { display_name: 'Order ID',      variable_name: 'order_id',      value: String(orderId) },
+        ],
+      },
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      timeout: 25000,
+    }
+  )
+
+  let paystackRes
+  try {
+    try {
+      paystackRes = await charge()
+    } catch (err) {
+      if (!isUncertain(err)) throw err
+      // One retry with the SAME reference: Paystack can't charge twice for it
+      paystackRes = await charge()
+    }
   } catch (err) {
     const msg = err.response?.data?.message || err.message || 'Payment initiation failed.'
     console.error('[initiate-payment]', msg)
 
-    await db.from('orders').update({ status: 'failed' }).eq('id', orderId).eq('status', 'awaiting_payment')
+    // The first attempt did reach Paystack: the charge exists, so wait for it
+    if (/duplicate/i.test(msg)) {
+      return res.status(200).json({ success: true, reference, requiresOtp: false })
+    }
+    // Still can't reach Paystack: keep the order open and let the page check
+    if (isUncertain(err)) {
+      return res.status(200).json({ success: true, reference, requiresOtp: false, uncertain: true })
+    }
 
-    return res.status(500).json({ message: msg })
+    await markFailed({ id: orderId }, msg)
+    return res.status(400).json({ message: msg })
   }
+
+  const data = paystackRes.data
+  if (!data.status) {
+    const msg = data.message || 'Paystack charge initiation failed.'
+    await markFailed({ id: orderId }, msg)
+    return res.status(400).json({ message: msg })
+  }
+
+  return res.status(200).json({
+    success:     true,
+    reference,
+    requiresOtp: data.data?.status === 'send_otp',
+    message:     data.data?.display_text || 'Payment prompt sent to your phone.',
+  })
 }

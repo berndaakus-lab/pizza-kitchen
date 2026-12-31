@@ -7,6 +7,7 @@ import { useBranch } from '../context/BranchContext'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/apiClient'
 import PayStatus from '../components/PayStatus'
+import { isOpen as branchIsOpen, openHoursToday } from '../lib/businessHours'
 
 function formatGHS(amount) {
   return `GH₵ ${Number(amount).toFixed(2)}`
@@ -57,6 +58,14 @@ export default function Checkout() {
   async function handlePlaceOrder() {
     setToastError('')
     const phone = momoNum.replace(/\s/g, '')
+
+    // The branch may have closed while items were in the cart
+    if (!branchIsOpen(currentBranch?.business_hours)) {
+      const hours = openHoursToday(currentBranch?.business_hours)
+      setToastError(`Sorry, we're closed right now${hours ? ` (today's hours: ${hours})` : ''}. Please order during working hours.`)
+      return
+    }
+
     const errs = {}
     if (!name.trim())        errs.name     = 'Please enter your name.'
     if (!location)           errs.location = 'Please select a delivery location.'
@@ -95,15 +104,21 @@ export default function Checkout() {
         return
       }
 
-      pollOrderStatus(order.id, result.reference, orderToken)
+      pollOrderStatus(order.id, result.reference, orderToken, { uncertain: result.uncertain })
     } catch (err) {
       setToastError(err.message)
       setLoading(false)
     }
   }
 
-  function pollOrderStatus(orderId, reference, orderToken) {
+  // uncertain = the payment start lost contact with Paystack
+  // afterOtp  = restarted right after the customer entered the OTP
+  // The customer always gets at least 2 minutes to approve before we say it failed.
+  function pollOrderStatus(orderId, reference, orderToken, { uncertain = false, afterOtp = false } = {}) {
     let resolved = false
+    let notFoundCount = 0
+    const startedAt = Date.now()
+    const waited = () => Math.floor((Date.now() - startedAt) / 1000)
 
     async function handleSuccess(orderData) {
       if (resolved) return
@@ -130,7 +145,28 @@ export default function Checkout() {
         msg = 'Payment timed out. Please try again.'
       else if (r.includes('cancel'))
         msg = 'Payment was cancelled. Try again when ready.'
+      else if (r.includes('could not be started'))
+        msg = reason
       setToastError(msg)
+    }
+
+    // Paystack wants a one-time code before it sends the prompt
+    function handleNeedsOtp() {
+      if (resolved) return
+      resolved = true
+      clearTimeout(timeoutId)
+      setLoading(false)
+      setOtpState({ reference, orderId, orderToken })
+    }
+
+    async function loadPaidOrder() {
+      const { order } = await api('/api/orders/get', { orderToken })
+      handleSuccess(order)
+    }
+
+    const verify = async () => {
+      const res = await fetch(`/api/verify-payment?reference=${reference}&orderId=${orderId}&waited=${waited()}`)
+      return res.json()
     }
 
     let pollCount = 0
@@ -138,13 +174,16 @@ export default function Checkout() {
       if (resolved || !reference) return
       pollCount++
       try {
-        const res = await fetch(`/api/verify-payment?reference=${reference}&orderId=${orderId}`)
-        const data = await res.json()
+        const data = await verify()
         if (data.status === 'paid') {
-          const { order } = await api('/api/orders/get', { orderToken })
-          handleSuccess(order)
+          await loadPaidOrder()
         } else if (data.status === 'failed') {
           handleFailed(data.reason)
+        } else if (data.requiresOtp && !(afterOtp && waited() < 30)) {
+          // (right after an OTP, Paystack can still say "send_otp" for a few seconds)
+          handleNeedsOtp()
+        } else if (data.status === 'not_found' && uncertain && ++notFoundCount >= 6) {
+          handleFailed('Payment could not be started. Please check your connection and try again.')
         } else if (!resolved) {
           setTimeout(doPoll, pollCount < 10 ? 2000 : 5000)
         }
@@ -154,11 +193,19 @@ export default function Checkout() {
     }
     setTimeout(doPoll, 2000)
 
-    const timeoutId = setTimeout(() => {
+    // After 3 minutes, check once more. The customer may still approve late (the
+    // webhook then confirms the order), so tell them not to pay again.
+    const timeoutId = setTimeout(async () => {
+      if (resolved) return
+      try {
+        const data = await verify()
+        if (data.status === 'paid') return await loadPaidOrder()
+        if (data.status === 'failed') return handleFailed(data.reason)
+      } catch { /* fall through to the message below */ }
       if (resolved) return
       resolved = true
       setLoading(false)
-      setToastError('Payment timed out. Check your phone and try again.')
+      setToastError("We haven't received your payment confirmation yet. If you approved it on your phone, your order will be confirmed automatically and you'll get an SMS — please don't pay again.")
     }, 180_000)
   }
 
@@ -194,7 +241,7 @@ export default function Checkout() {
       setOtpState(null)
       setOtp('')
       setLoading(true)
-      pollOrderStatus(otpState.orderId, otpState.reference, otpState.orderToken)
+      pollOrderStatus(otpState.orderId, otpState.reference, otpState.orderToken, { afterOtp: true })
     } catch (err) {
       setToastError(err.message)
     } finally {
@@ -397,6 +444,9 @@ export default function Checkout() {
             {otpState ? (
               <div className="space-y-3">
                 <p className="font-bold text-brand-dark text-center text-sm">Enter the code sent to your phone</p>
+                <p className="text-xs text-brand-text-subtle text-center">
+                  A one-time code was sent by SMS to {momoNum}. This usually happens only the first time you pay with this number. Enter it, then approve the MoMo prompt with your PIN.
+                </p>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -423,8 +473,8 @@ export default function Checkout() {
             ) : loading ? (
               <div className="flex flex-col items-center gap-2 py-2">
                 <Loader2 size={28} className="animate-spin text-brand-primary" />
-                <p className="font-bold text-brand-dark text-center text-sm">Confirming your payment…</p>
-                <p className="text-xs text-brand-text-subtle text-center">Please wait while we verify your transaction.</p>
+                <p className="font-bold text-brand-dark text-center text-sm">Approve the payment on your phone</p>
+                <p className="text-xs text-brand-text-subtle text-center">A MoMo prompt has been sent to {momoNum}. Enter your MoMo PIN to approve it. Keep this page open.</p>
               </div>
             ) : (
               <>

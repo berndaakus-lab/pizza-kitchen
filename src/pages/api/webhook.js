@@ -52,7 +52,7 @@ export default async function handler(req, res) {
       } else if (eventType === 'charge.success') {
         await markPaid(order, data)
       } else {
-        await markFailed(order)
+        await markFailed(order, data.gateway_response)
       }
     } catch (err) {
       console.error('[webhook] Database error:', err.message)
