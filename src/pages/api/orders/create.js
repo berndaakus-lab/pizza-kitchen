@@ -7,6 +7,7 @@ import { db } from '../../../lib/server/db'
 import { ORDER_COLUMNS } from '../../../lib/server/orders'
 import { signToken } from '../../../lib/server/session'
 import { priceCart } from '../../../lib/server/pricing'
+import { isOpen, openHoursToday } from '../../../lib/businessHours'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
@@ -18,6 +19,13 @@ export default async function handler(req, res) {
 
   if (!name || !location || momo.length !== 10) {
     return res.status(400).json({ message: 'Missing or invalid order details.' })
+  }
+
+  // Enforced here too: a cart filled before closing time can't be paid for after it
+  const { data: branch } = await db.from('branches').select('business_hours').eq('id', b.branch_id).maybeSingle()
+  if (branch && !isOpen(branch.business_hours)) {
+    const hours = openHoursToday(branch.business_hours)
+    return res.status(403).json({ message: `Sorry, we're closed right now${hours ? ` (today's hours: ${hours})` : ''}. Please order during working hours.` })
   }
 
   const cart = await priceCart(b.items, b.branch_id)

@@ -38,8 +38,19 @@ export async function markPaid(order, charge) {
   return true
 }
 
-export async function markFailed(order) {
-  await db.from('orders').update({ status: 'failed' }).eq('id', order.id).in('status', ['pending', 'awaiting_payment'])
+// Never turns a paid order back to failed.
+export async function markFailed(order, reason) {
+  const open = ['pending', 'awaiting_payment']
+  const { error } = await db.from('orders').update({
+    status:                 'failed',
+    payment_failure_reason: String(reason || 'Payment failed').slice(0, 300),
+    payment_failed_at:      new Date().toISOString(),
+  }).eq('id', order.id).in('status', open)
+  if (error) {
+    // migrations/add_payment_failure_reason.sql not run yet: still record the failure
+    console.warn('[payments] could not save failure reason:', error.message)
+    await db.from('orders').update({ status: 'failed' }).eq('id', order.id).in('status', open)
+  }
 }
 
 async function notifyPaid(order) {

@@ -37,7 +37,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ message: 'Only JPG, PNG, or WebP images are allowed.' })
   }
 
-  const path = `menu-items/${menuItemId}.${ext}`
+  // A new file each time: other branches may still point at the old photo.
+  const path = `menu-items/${menuItemId}-${Date.now()}.${ext}`
   const buffer = fs.readFileSync(file.filepath)
 
   const { error: uploadErr } = await supabase.storage

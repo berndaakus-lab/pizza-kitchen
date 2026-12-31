@@ -4,6 +4,7 @@
 import { db } from '../../../lib/server/db'
 import { hashSecret } from '../../../lib/server/secrets'
 import { requireStaff } from '../../../lib/server/session'
+import { saveDish, createCategory } from '../../../lib/server/menu'
 
 const RESOURCES = {
   staff: {
@@ -32,54 +33,6 @@ const RESOURCES = {
   },
 }
 
-const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase()
-
-async function createMenu(table, row, categoryName) {
-  const failed = (error) => ({ status: 500, message: error.message })
-  if (!String(row.name ?? '').trim()) return { status: 400, message: 'Name is required.' }
-  if (!row.branch_id) return { status: 400, message: 'Choose a branch.' }
-
-  let branchIds = [row.branch_id]
-  if (row.branch_id === 'all') {
-    const { data, error } = await db.from('branches').select('id')
-    if (error) return failed(error)
-    branchIds = data.map(b => b.id)
-    if (!branchIds.length) return { status: 400, message: 'Create a branch first.' }
-  }
-
-  const { data: existing, error: readError } = await db.from('categories').select('id, name, branch_id')
-  if (readError) return failed(readError)
-  const find = (branchId, name) => existing.find(c => c.branch_id === branchId && same(c.name, name))
-
-  let rows
-  if (table === 'categories') {
-    rows = branchIds.filter(id => !find(id, row.name)).map(branch_id => ({ ...row, branch_id }))
-    if (!rows.length) return { status: 409, message: 'That category already exists.' }
-  } else {
-    rows = []
-    for (const branch_id of branchIds) {
-      const item = { ...row, branch_id }
-      // Each branch has its own categories, so match by name and add any missing one
-      if (row.branch_id === 'all') {
-        if (!String(categoryName ?? '').trim()) return { status: 400, message: 'Choose a category.' }
-        let category = find(branch_id, categoryName)
-        if (!category) {
-          const { data, error } = await db.from('categories')
-            .insert({ name: String(categoryName).trim(), branch_id }).select('id').single()
-          if (error) return failed(error)
-          category = data
-        }
-        item.category_id = category.id
-      }
-      rows.push(item)
-    }
-  }
-
-  const { data, error } = await db.from(table).insert(rows).select('id')
-  if (error) return failed(error)
-  return { status: 200, ok: true, id: data[0].id, ids: data.map(r => r.id) }
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
   if (!(await requireStaff(req, res, ['admin']))) return
@@ -98,11 +51,20 @@ export default async function handler(req, res) {
     else delete row.pin // blank on edit keeps the current PIN
   }
 
-  // "all" on create means one copy per branch, so each branch can still set
-  // its own price and stock.
-  if (action === 'create' && (table === 'menu_items' || table === 'categories')) {
-    const { status, ...body } = await createMenu(table, row, values?.category_name)
-    return res.status(status).json(body)
+  // Menu changes can apply to several branches at once
+  const wantsBranches = Array.isArray(values?.branch_ids) && values.branch_ids.length > 0
+  const isDishSave = table === 'menu_items' && (action === 'create' || (action === 'update' && wantsBranches))
+  if (isDishSave || (table === 'categories' && action === 'create')) {
+    const branchIds = wantsBranches ? values.branch_ids : [row.branch_id].filter(Boolean)
+    if (!branchIds.length) return res.status(400).json({ message: 'Choose a branch.' })
+    try {
+      const ids = table === 'categories'
+        ? await createCategory(row, branchIds)
+        : await saveDish({ row, id: action === 'update' ? id : null, branchIds })
+      return res.status(200).json({ ok: true, id: ids[0], ids })
+    } catch (err) {
+      return res.status(err.status ?? 500).json({ message: err.message })
+    }
   }
 
   let result
