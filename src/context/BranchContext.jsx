@@ -39,7 +39,8 @@ export function BranchProvider({ children }) {
       if (matched) {
         setCurrentBranch(matched)
         localStorage.setItem(STORAGE_KEY, matched.slug)
-        setShowSelector(false)
+        // Ask again on each visit (last choice marked), unless the link names the branch
+        setShowSelector(data.length > 1 && !urlSlug)
       } else if (data.length === 1) {
         // Only one branch — auto-select it
         setCurrentBranch(data[0])
