@@ -211,12 +211,16 @@ function BranchPicker({ branches, selected, locked, onChange }) {
 }
 
 // ── Category Manager (image + name + description) ─────────────
-function CategoryImageManager({ categories, branches, onUpdate }) {
+function CategoryImageManager({ categories, allCategories, branches, onUpdate }) {
   const [newName,   setNewName]   = useState('')
   const [newPicked, setNewPicked] = useState(null) // null = every branch
   const [also,      setAlso]      = useState({}) // { [id]: [other branches that get the same change] }
   const newBranchIds = newPicked ?? branches.map(b => b.id)
-  const targets = cat => [cat.branch_id, ...(also[cat.id] ?? [])]
+  // Until changed by hand: every branch that has a category of this name
+  const sameName = cat => allCategories
+    .filter(c => c.branch_id !== cat.branch_id && c.name.trim().toLowerCase() === cat.name.trim().toLowerCase())
+    .map(c => c.branch_id)
+  const targets = cat => [...new Set([cat.branch_id, ...(also[cat.id] ?? sameName(cat))])]
   const [adding,    setAdding]    = useState(false)
   const [addError,  setAddError]  = useState('')
 
@@ -273,7 +277,7 @@ function CategoryImageManager({ categories, branches, onUpdate }) {
       form.append('categoryId', cat.id)
       form.append('file', file)
       const data = await staffApi('/api/admin/upload-category-image', form)
-      if (also[cat.id]?.length) {
+      if (targets(cat).length > 1) {
         await staffApi('/api/admin/update-category', { categoryId: cat.id, image: data.imageUrl, branchIds: targets(cat) })
       }
       onUpdate()
@@ -606,6 +610,24 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
   const [imgUploading, setImgUploading] = useState(false)
   const [imgError,    setImgError]    = useState('')
   const [branchIds,   setBranchIds]   = useState(item.branch_id ? [item.branch_id] : [])
+  const [findingBranches, setFindingBranches] = useState(!isNew && branches.length > 1)
+
+  // Editing: start with every branch that already has this dish ticked
+  useEffect(() => {
+    if (isNew || branches.length < 2) return
+    const norm = s => String(s ?? '').trim().toLowerCase()
+    const nameOf = id => norm(categories.find(c => c.id === id)?.name)
+    let live = true
+    supabase.from('menu_items').select('branch_id, category_id')
+      .ilike('name', item.name.trim().replace(/[\\%_]/g, '\\$&'))
+      .then(({ data }) => {
+        if (!live) return
+        const has = (data ?? []).filter(r => nameOf(r.category_id) === nameOf(item.category_id)).map(r => r.branch_id)
+        setBranchIds(ids => [...new Set([...ids, ...has])])
+        setFindingBranches(false)
+      })
+    return () => { live = false }
+  }, [])
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
 
@@ -681,7 +703,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
               </div>
               {!isNew && branchIds.length > 1 && (
                 <p className="text-[11px] text-gray-400 mt-1">
-                  Ticked branches get these details (added if they don&apos;t have the dish). Each keeps its own Available setting.
+                  Saving gives every ticked branch these details, including price. Untick a branch to leave it as it is. Each keeps its own Available setting.
                 </p>
               )}
               {branchIds.length === 0 && <p className="text-[11px] text-red-500 mt-1">Tick at least one branch.</p>}
@@ -822,7 +844,7 @@ function MenuItemModal({ item, categories, branches, onSave, onClose, saving }) 
 
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || findingBranches}
             className="w-full bg-brand-primary text-white font-extrabold rounded-xl py-3 active:bg-brand-dark disabled:opacity-60 transition-colors"
           >
             {saving ? 'Saving…' : isNew ? 'Add Item' : 'Save Changes'}
@@ -2057,6 +2079,7 @@ export default function AdminPage() {
               {/* Category image manager */}
               <CategoryImageManager
                 categories={menuBranch === 'all' ? categories : categories.filter(c => c.branch_id === menuBranch)}
+                allCategories={categories}
                 branches={branches}
                 onUpdate={() => { fetchCategories(); fetchMenuItems() }}
               />
